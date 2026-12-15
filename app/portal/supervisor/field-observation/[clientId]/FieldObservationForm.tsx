@@ -91,6 +91,8 @@ export default function FieldObservationForm({
 }: Props) {
   const router = useRouter();
   const finishButtonRef = useRef<HTMLButtonElement>(null);
+  const cardHeadingRef = useRef<HTMLHeadingElement>(null);
+  const previousCardIndexRef = useRef(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const savingRef = useRef(false);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -135,6 +137,12 @@ export default function FieldObservationForm({
   const goToCard = (offset: number) => {
     setCurrentIndex((index) => getFieldObservationCardIndex(index, offset));
   };
+
+  useLayoutEffect(() => {
+    if (previousCardIndexRef.current === currentIndex) return;
+    previousCardIndexRef.current = currentIndex;
+    cardHeadingRef.current?.focus({ preventScroll: true });
+  }, [currentIndex]);
 
   const observationSwipe = useGuardedSwipe({
     onSwipeLeft: () => goToCard(1),
@@ -270,7 +278,7 @@ export default function FieldObservationForm({
       >
         {currentIndex === 0 ? (
           <section className={styles.cardContent} aria-labelledby="observation-details">
-            <h2 id="observation-details">Observation details</h2>
+            <h2 ref={cardHeadingRef} tabIndex={-1} id="observation-details">Observation details</h2>
             {providers.length > 0 ? (
               <div className={styles.detailsGrid}>
                 <label className={styles.field}>
@@ -344,7 +352,7 @@ export default function FieldObservationForm({
         {activeCriterion ? (
           <section className={`${styles.cardContent} ${styles.criterionCard}`}>
             <div className={styles.criterionTitle}>
-              <h2 id={`criterion-${activeCriterion.key}`}>{activeCriterion.label}</h2>
+              <h2 ref={cardHeadingRef} tabIndex={-1} id={`criterion-${activeCriterion.key}`}>{activeCriterion.label}</h2>
               <ContextualHelp
                 title={activeCriterion.label}
                 explanation={activeCriterion.description}
@@ -353,14 +361,14 @@ export default function FieldObservationForm({
             <fieldset
               className={styles.ratingChoices}
               aria-labelledby={`criterion-${activeCriterion.key}`}
+              aria-describedby="rating-advance-hint"
             >
               <legend className={styles.srOnly}>Rating</legend>
               {ratings.map((rating) => (
                 <label
                   key={rating}
                   className={
-                    criterionRatings[activeCriterion.key] === rating ||
-                    (!criterionRatings[activeCriterion.key] && rating === "NOT_OBSERVED")
+                    criterionRatings[activeCriterion.key] === rating
                       ? styles.ratingSelected
                       : undefined
                   }
@@ -370,27 +378,28 @@ export default function FieldObservationForm({
                     name={`rating-${activeCriterion.key}`}
                     value={rating}
                     checked={
-                      criterionRatings[activeCriterion.key] === rating ||
-                      (!criterionRatings[activeCriterion.key] && rating === "NOT_OBSERVED")
+                      criterionRatings[activeCriterion.key] === rating
                     }
-                    onChange={() =>
+                    onChange={() => {
                       setCriterionRatings((current) => ({
                         ...current,
                         [activeCriterion.key]: rating,
-                      }))
-                    }
+                      }));
+                      goToCard(1);
+                    }}
                   />
                   <span>{ratingDefinitions[rating].label}</span>
                 </label>
               ))}
             </fieldset>
+            <p id="rating-advance-hint">Selecting a rating moves to the next card.</p>
           </section>
         ) : null}
 
         {currentIndex === FIELD_OBSERVATION_CARD_COUNT - 1 ? (
           <section className={`${styles.cardContent} ${styles.summaryCard}`} aria-labelledby="observation-summary">
             <div>
-              <h2 id="observation-summary">Field Observation summary</h2>
+              <h2 ref={cardHeadingRef} tabIndex={-1} id="observation-summary">Field Observation summary</h2>
               <p>
                 Summarize the observation, strengths, coaching considerations, or
                 follow-up.
@@ -413,19 +422,29 @@ export default function FieldObservationForm({
             <span aria-live="polite">
               {coverage.assessedItemCount} assessed
             </span>
-            <button
-              ref={finishButtonRef}
-              type="button"
-              className={`${styles.finishButton} material-control`}
-              disabled={!finishEnabled}
-              onClick={() => {
-                setSaveState("idle");
-                setFeedback("");
-                setConfirmationOpen(true);
-              }}
-            >
-              Finish
-            </button>
+            {currentIndex === 0 ? (
+              <button
+                type="button"
+                className={`${styles.finishButton} material-control`}
+                onClick={() => goToCard(1)}
+              >
+                Next
+              </button>
+            ) : (
+              <button
+                ref={finishButtonRef}
+                type="button"
+                className={`${styles.finishButton} material-control`}
+                disabled={!finishEnabled}
+                onClick={() => {
+                  setSaveState("idle");
+                  setFeedback("");
+                  setConfirmationOpen(true);
+                }}
+              >
+                Finish
+              </button>
+            )}
           </div>
         </div>
 
@@ -511,3 +530,4 @@ export default function FieldObservationForm({
     </form>
   );
 }
+
