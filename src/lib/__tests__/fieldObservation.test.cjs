@@ -169,7 +169,7 @@ test("Finish requires details and at least one genuine assessment", () => {
   );
 });
 
-test("completion UI remains global, restores observing, and avoids daily completion", () => {
+test("details offer Next while assessment cards retain Finish without daily completion", () => {
   const formPath = path.join(
     process.cwd(),
     "app/portal/supervisor/field-observation/[clientId]/FieldObservationForm.tsx",
@@ -226,15 +226,19 @@ test("completion UI remains global, restores observing, and avoids daily complet
   const finishButton = finishButtons[0];
   assert.match(attributeSource(finishButton, "onClick"), /setConfirmationOpen\(true\)/);
 
+  const nextButtons = buttons.filter((button) => buttonLabel(button) === "Next");
+  assert.equal(nextButtons.length, 1);
+  assert.match(attributeSource(nextButtons[0], "onClick"), /goToCard\(1\)/);
+
   for (
     let ancestor = finishButton.parent;
     ancestor;
     ancestor = ancestor.parent
   ) {
     if (ts.isConditionalExpression(ancestor)) {
-      assert.doesNotMatch(
+      assert.match(
         ancestor.condition.getText(sourceFile),
-        /currentIndex|activeCriterion/,
+        /^currentIndex === 0$/,
       );
     }
   }
@@ -377,3 +381,4 @@ test("validates observation time, setting, and optional duration", () => {
     /Duration must/,
   );
 });
+
