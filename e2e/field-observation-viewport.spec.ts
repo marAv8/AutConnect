@@ -120,10 +120,15 @@ for (const width of [375, 390, 760, 768, 1280]) {
         await page.getByRole("combobox", { name: /^Setting/ }).selectOption("CLINIC");
         await focus("duration", page.getByLabel("Optional duration"));
         await page.getByLabel("Optional duration").fill("20");
-        await page.getByRole("button", { name: "Next Field Observation card" }).click();
+        await page.getByRole("button", { name: "Next", exact: true }).click();
+        await expect(page.locator('input[type="radio"]:checked')).toHaveCount(0);
+        await page.getByText("Not assessed", { exact: true }).click();
+        await expect(page.getByRole("heading", { name: "Plan implementation", exact: true })).toBeVisible();
+        await expect(page.locator('input[type="radio"]:checked')).toHaveCount(0);
         await page.getByText("Implemented", { exact: true }).click();
+        await expect(page.getByRole("heading", { name: "Proactive support", exact: true })).toBeVisible();
         await focus("rating-radio", page.locator('input[type="radio"]').first());
-        for (let step = 0; step < 8; step++) await page.getByRole("button", { name: "Next Field Observation card" }).click();
+        for (let step = 0; step < 6; step++) await page.getByRole("button", { name: "Next Field Observation card" }).click();
         await focus("card-summary", page.locator("#field-observation-form textarea"));
         await page.locator("#field-observation-form textarea").fill("Synthetic viewport check.");
         await page.getByRole("button", { name: "Finish", exact: true }).click();
@@ -150,3 +155,4 @@ for (const width of [375, 390, 760, 768, 1280]) {
     }
   });
 }
+
