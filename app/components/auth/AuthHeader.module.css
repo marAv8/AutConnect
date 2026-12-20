@@ -50,3 +50,6 @@
 @keyframes auth-marble-hover {
   50% { translate: 0 -1px; filter: brightness(1.16); }
 }
+
+.publicLinks { display: flex; align-items: center; flex-wrap: wrap; column-gap: 16px; row-gap: 0; }
+@media (max-width: 480px) { .publicLinks { column-gap: 12px; } }

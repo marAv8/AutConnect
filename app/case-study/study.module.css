@@ -2325,3 +2325,13 @@
 @media (prefers-reduced-motion: no-preference) {
   .helper:not([data-playing]) .firefly button { transition: opacity .55s ease; }
 }
+
+/* Introductory guidance for the automated demo. */
+.chooserIntro { margin: 0 auto 30px; }
+.chooserIntro h1 { font-size: clamp(24px, 4vw, 34px); font-weight: 600; letter-spacing: -.035em; margin: 0 0 9px; }
+.chooserIntro p { margin: 2px 0; color: var(--dim); }
+.chooserLinks { display: flex; justify-content: center; flex-wrap: wrap; gap: 22px; margin-top: 15px; }
+.chooserLinks a { color: var(--slate); text-decoration: underline; text-underline-offset: 4px; min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 560px) {
+  .chooserIntro { margin-bottom: 22px; }
+}
