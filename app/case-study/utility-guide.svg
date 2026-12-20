@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22">
+  <defs>
+    <radialGradient id="core" cx=".53" cy=".47" r=".56">
+      <stop stop-color="#506b81" stop-opacity=".72"/>
+      <stop offset=".68" stop-color="#2a405b" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#849db6" stop-opacity=".74"/>
+    </radialGradient>
+    <radialGradient id="glass" cx=".58" cy=".04" r=".42">
+      <stop stop-color="#101d35" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#162d42" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gleam">
+      <stop stop-color="white"/>
+      <stop offset=".52" stop-color="#fff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stem">
+      <stop stop-color="#324156"/>
+      <stop offset=".32" stop-color="#718299"/>
+      <stop offset=".55" stop-color="#364458"/>
+      <stop offset="1" stop-color="#101928"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8.2 .7) scale(.8)">
+    <circle cx="3.5" cy="3.5" r="3.5" fill="url(#core)"/>
+    <circle cx="3.5" cy="3.5" r="3.5" fill="url(#glass)"/>
+    <ellipse cx="2" cy="1.5" rx="1.7" ry=".63" transform="rotate(-34 2 1.5)" fill="url(#gleam)"/>
+    <ellipse cx="4.65" cy="5.25" rx="1.34" ry=".4" transform="rotate(-34 4.65 5.25)" fill="#baf2ff" opacity=".75"/>
+  </g>
+  <path d="M7.5 8H12q1.5 0 1.5 1.5v8.7H15a1.4 1.4 0 0 1 0 2.8H7a1.4 1.4 0 0 1 0-2.8h1.5v-7.4h-1a1.4 1.4 0 0 1 0-2.8Z" fill="url(#stem)"/>
+  <path d="M7 8.7h5M7 18.9h8" stroke="#c1d0e1" stroke-opacity=".6" stroke-linecap="round"/>
+</svg>

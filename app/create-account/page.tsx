@@ -33,7 +33,7 @@ export default async function createAccountPage({
 
   return (
     <main className="auth-shell">
-      <AuthHeader wordmark />
+      <AuthHeader wordmark caseStudy />
       <div className="auth-page">
         <section className="auth-card auth-card-create">
           <div className="auth-form-wrap">

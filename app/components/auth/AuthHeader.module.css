@@ -1,0 +1,52 @@
+/* Counter-rotate each marble so all seven catch the same light. */
+.orbit {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.orbit > span {
+  grid-area: 1 / 1;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 31% 25%, white 4%, transparent 24%),
+    url("../../case-study/signal-sphere.png") center / cover,
+    linear-gradient(145deg, #6383c7, #b5cdf2 54%, #5469aa);
+}
+
+.orbit > span:first-child {
+  width: 9px;
+  height: 9px;
+  background-color: #657de3;
+  background-blend-mode: normal, normal, multiply;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .orbit > span:not(:first-child) {
+    animation-name: auth-marble-glint;
+    --load-delay: calc(500ms + var(--marble-stagger));
+    animation-delay: var(--load-delay);
+    animation-duration: 420ms;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :global(.auth-case-study):hover .orbit > span:not(:first-child) {
+    /* Separate names keep hover timing independent of the initial glint. */
+    animation-name: auth-marble-glint, auth-marble-hover;
+    animation-delay: var(--load-delay), var(--marble-stagger);
+  }
+}
+
+@keyframes auth-marble-glint {
+  50% { translate: 0 -1px; filter: brightness(1.16); }
+}
+
+@keyframes auth-marble-hover {
+  50% { translate: 0 -1px; filter: brightness(1.16); }
+}

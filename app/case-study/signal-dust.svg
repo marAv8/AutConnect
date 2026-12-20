@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#454cff" stroke-linecap="round">
+  <!-- Offset fine and coarse grains so the front breaks up as it expands. -->
+  <circle cx="24" cy="24" r="12" stroke-width=".85" opacity=".58"
+          stroke-dasharray=".1 3 .2 6 .1 1.5 .1 5 .3 2"/>
+  <circle cx="23.7" cy="24.4" r="14" stroke-width="1.2" opacity=".68"
+          stroke-dasharray=".1 4 .2 5 .1 2 .1 3 .3 1.5"/>
+  <circle cx="24" cy="24" r="15.6" stroke="#d4eaff" stroke-width=".92" opacity=".88"
+          stroke-dasharray=".1 3 .2 2 .1 5 .1 1.6 .2 6.2"/>
+  <circle cx="24" cy="24" r="17" stroke-width="1.45" opacity=".92"
+          stroke-dasharray=".1 3 .2 1.8 .1 4 .2 5 .1 2.5 .1 2"/>
+  <circle cx="24.3" cy="23.6" r="18.6" stroke="#7da1ff" stroke-width="1.1"
+          stroke-dasharray=".1 3 .2 2.5 .1 2 .1 5 .1 1.3 .2 3"/>
+  <circle cx="24" cy="24" r="20" stroke-width="1.1" opacity=".85"
+          stroke-dasharray=".1 2 .1 5 .3 2 .1 3 .1 1.5 .2 5"/>
+  <circle cx="24" cy="24" r="22" stroke-width=".95" opacity=".64"
+          stroke-dasharray=".1 4 .2 7 .1 2 .1 5"/>
+</svg>

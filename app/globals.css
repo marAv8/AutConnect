@@ -1703,6 +1703,49 @@ textarea::placeholder {
   padding: 2px 4px 0;
 }
 
+/* Keep the public walkthrough aligned with the account form below it. */
+.auth-brand-header:has(.auth-case-study) {
+  width: min(100%, 520px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0;
+}
+
+.auth-shell:has(.auth-card-create) .auth-brand-header {
+  width: min(100%, 800px);
+}
+
+.auth-case-study {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #364f85;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.dark .auth-case-study { color: #b2ccff; }
+
+.auth-case-study:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.auth-case-study:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 380px) {
+  .auth-brand-header:has(.auth-case-study) .auth-wordmark { font-size: 22px; }
+  .auth-case-study { font-size: .875rem; gap: 4px; }
+}
+
 .auth-wordmark {
   color: rgb(0 0 0 / 82%);
   font-size: 28px;
@@ -1727,6 +1770,10 @@ textarea::placeholder {
 
 .auth-card-login {
   margin-top: 44px;
+}
+
+.auth-shell:has(.auth-case-study) .auth-card-login {
+  margin-top: 24px;
 }
 
 .auth-card-create {

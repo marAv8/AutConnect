@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <!-- A broad, soft reflection under two fine highlights of charcoal. -->
+    <radialGradient id="edge">
+      <stop offset=".62" stop-color="#59595c" stop-opacity="0"/>
+      <stop offset=".81" stop-color="#59595c" stop-opacity=".045"/>
+      <stop offset=".9" stop-color="#505053" stop-opacity=".13"/>
+      <stop offset=".957" stop-color="#48484a" stop-opacity=".22"/>
+      <stop offset=".98" stop-color="#606062" stop-opacity=".12"/>
+      <stop offset="1" stop-color="white" stop-opacity=".9"/>
+    </radialGradient>
+    <linearGradient id="falloff" x2=".72" y2=".72">
+      <stop stop-color="white" stop-opacity=".6"/>
+      <stop offset=".34" stop-color="white" stop-opacity=".95"/>
+      <stop offset=".78" stop-color="white" stop-opacity=".08"/>
+      <stop offset="1" stop-color="white" stop-opacity=".5"/>
+    </linearGradient>
+    <mask id="lit"><circle cx="50" cy="50" r="50" fill="url(#falloff)"/></mask>
+    <radialGradient id="side">
+      <stop stop-color="#29292b" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#48484a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="softbox" x2=".3" y2="1">
+      <stop stop-color="white" stop-opacity=".65"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="50" fill="url(#edge)" mask="url(#lit)"/>
+  <ellipse cx="5" cy="43" rx="5" ry="16" transform="rotate(9 5 43)" fill="url(#side)"/>
+  <path d="M5 33 Q.5 44 2.8 57 Q1.9 44 5 33" fill="#171719" opacity=".55"/>
+  <path d="M32 5 Q43 .5 57 2.5 Q43 1.6 32 5" fill="#212123" opacity=".35"/>
+  <path d="M6 41 Q12 3 56 5 Q45 31 6 41" fill="url(#softbox)"/>
+  <path d="M8 37 Q12 13 40 7 Q20 16 8 37" fill="white"/>
+  <path d="M7 62 Q12 79 30 90 Q11 83 7 62" fill="white" opacity=".91"/>
+  <ellipse cx="84" cy="80" rx="7.2" ry="1.55" transform="rotate(-49 84 80)" fill="white"/>
+  <path d="M36 95 Q54 99 74 90 Q57 101 36 95" fill="#262525" opacity=".26"/>
+</svg>

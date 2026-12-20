@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="smoke" x2=".3" y2="1">
+      <stop stop-color="#1c1924"/>
+      <stop offset=".25" stop-color="#767882"/>
+      <stop offset=".54" stop-color="#535560"/>
+      <stop offset=".78" stop-color="#cfd0d4"/>
+      <stop offset="1" stop-color="#494753"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="50" fill="url(#smoke)"/>
+  <path d="M5 42 Q34 69 96 44 Q81 87 47 85 Q13 79 5 42" fill="white" opacity=".23"/>
+  <path d="M3 40 Q8 82 65 92 Q8 104 3 40 M39 2 Q91 0 98 51 Q80 9 39 2" fill="#191722"/>
+  <path d="M12 29 Q22 14 40 11 L35 26 Q26 29 20 40 Z M54 10 Q75 10 88 36 Z M15 67 Q19 85 35 87 Z" fill="white"/>
+</svg>

@@ -17,7 +17,7 @@ export default async function LoginPage({
 
   return (
     <main className="auth-shell">
-      <AuthHeader wordmark />
+      <AuthHeader wordmark caseStudy />
       <div className="auth-page">
         <LoginForm
           googleEnabled={isGoogleOAuthConfigured()}
