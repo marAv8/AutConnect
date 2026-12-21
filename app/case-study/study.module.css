@@ -1325,11 +1325,36 @@
 .root[data-demo] .controls button:hover {
   background: var(--panel-top);
 }
-/* When sheet entry animation is disabled the mobile insets already center it. */
-@media (max-width: 700px) {
+/* The demo portals every role's documentation menu into the transformed
+   canvas. Anchor to that canvas, not the badge or the browser viewport.
+   Include landscape tablets, even when a mouse is attached. */
+@media (max-width: 1024px), (any-pointer: coarse) and (max-width: 1400px) {
   .canvas :global(.provider-action-menu) {
+    --corner-right: max(16px, env(safe-area-inset-right));
+    --corner-left: max(16px, env(safe-area-inset-left));
+    top: auto !important;
+    left: auto !important;
+    right: var(--corner-right) !important;
+    bottom: var(--dashboard-action-sheet-bottom) !important;
+    width: min(288px, calc(100% - var(--corner-right) - var(--corner-left))) !important;
+    max-height: min(520px, calc(100% - var(--dashboard-action-sheet-bottom) - 12px)) !important;
     transform: none;
+    transform-origin: right bottom !important;
+    animation: none !important;
   }
+  .canvas :global(.provider-action-menu) :global(.dashboard-action-row) {
+    min-height: 48px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .canvas :global(.provider-action-menu) {
+      animation: demoCornerIn var(--dashboard-action-surface-open-duration)
+        var(--dashboard-action-surface-easing) both !important;
+    }
+  }
+}
+@keyframes demoCornerIn {
+  from { opacity: 0; transform: translate(10px, 12px) scale(.93); }
+  to { opacity: 1; transform: none; }
 }
 
 /* Only documentation panels use the dashboard's page-style workflow layout. */
