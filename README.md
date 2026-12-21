@@ -1,6 +1,6 @@
 # AutConnect
 
-[Visit AutConnect](https://autconnect.app) · [Interactive demo](https://autconnect.app/demo)
+[Visit AutConnect](https://autconnect.app) · [Interactive demo](https://autconnect.app/demo) · [Case study](https://autconnect.app/case-studies)
 
 AutConnect is a client-centered collaboration and behavioral documentation application for teams supporting children with developmental and behavioral needs. The project explores how observations made by different providers throughout the day can inform a shared view of progress, support needs, and coordination.
 
@@ -20,7 +20,7 @@ In school, home, and therapy settings, observations and coordination can become 
 ## Public experience
 
 - **Demo:** Explore six professional perspectives and simulated workflows without creating a clinical account. All demonstration data is fictional; do not enter real personal or clinical information.
-- **Case study:** A separate product-design and clinical-workflow explanation is in preparation.
+- **Case study:** A three-chapter illustrated fictional case study about continuity, Case Support, and deterministic signals. It distinguishes synthetic calibration expectations from clinical validation.
 - **Professional sign-in:** Access to operational workspaces is separate from public demonstration access.
 
 The demonstration is not a clinical validation study or a substitute for professional evaluation. AutConnect's suitability for a specific operational setting requires separate review.
