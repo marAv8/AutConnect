@@ -16,11 +16,10 @@ test("former case study URL redirects to the demo with playback guidance", async
   await expect(page.getByRole("region", { name: "Workflows" }).getByRole("button")).toHaveCount(6);
 });
 
-test("fictional case study displays computed signals and returns to demo", async ({ page }) => {
+test("case study placeholder is linked and returns to the demo", async ({ page }) => {
   await page.goto("/case-studies");
-  await expect(page.getByRole("heading", { name: "Why track behavior?" })).toBeVisible();
-  await expect(page.locator("[data-color]")).toHaveCount(4);
-  expect(await page.locator("[data-color]").evaluateAll((elements) => elements.map((el) => el.getAttribute("data-color")))).toEqual(["neutral", "amber", "red", "blue"]);
-  await page.getByRole("link", { name: "Watch the workflows" }).click();
+  await expect(page.getByRole("heading", { name: "Case study" })).toBeVisible();
+  await expect(page.getByText("In development.")).toBeVisible();
+  await page.getByRole("link", { name: "Explore the demo" }).click();
   await expect(page).toHaveURL(/\/demo$/);
 });
