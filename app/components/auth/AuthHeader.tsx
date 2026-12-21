@@ -22,7 +22,8 @@ export default function AuthHeader({ wordmark = false, caseStudy = false }: Prop
         </div>
       )}
       {caseStudy && (
-        <Link className="auth-case-study" href="/case-study" prefetch={false}>
+        <nav className={styles.publicLinks} aria-label="Explore AutConnect">
+        <Link className="auth-case-study" href="/demo" prefetch={false}>
           <span className={styles.orbit} aria-hidden="true">
             <span />
             {[0, 60, 120, 180, 240, 300].map((angle, index) => (
@@ -35,12 +36,14 @@ export default function AuthHeader({ wordmark = false, caseStudy = false }: Prop
               />
             ))}
           </span>
-          Case study
+          Demo
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
             <path d="m5 2.5 4.5 4.5L5 11.5" fill="none" stroke="currentColor"
               strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </Link>
+        <Link className="auth-case-study" href="/case-studies" prefetch={false}>Case study</Link>
+        </nav>
       )}
     </header>
   );
