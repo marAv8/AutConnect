@@ -1325,10 +1325,20 @@
 .root[data-demo] .controls button:hover {
   background: var(--panel-top);
 }
-/* The demo portals every role's documentation menu into the transformed
-   canvas. Anchor to that canvas, not the badge or the browser viewport.
-   Include landscape tablets, even when a mouse is attached. */
-@media (max-width: 1024px), (any-pointer: coarse) and (max-width: 1400px) {
+/* Match the More sheet on phones. Shared phone styles supply the bottom
+   inset and vertical entry and exit animations. */
+@media (max-width: 700px) {
+  .canvas :global(.provider-action-menu) {
+    left: 0 !important;
+    right: 0 !important;
+    width: min(360px, calc(100% - 32px)) !important;
+    margin-inline: auto;
+    transform: none;
+  }
+}
+
+/* Dock the portaled menu in the lower right of the larger demo canvas. */
+@media (min-width: 701px) {
   .canvas :global(.provider-action-menu) {
     --corner-right: max(16px, env(safe-area-inset-right));
     --corner-left: max(16px, env(safe-area-inset-left));
