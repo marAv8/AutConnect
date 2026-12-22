@@ -101,7 +101,7 @@ test("both phone sheets share one dock-clearance, inset, height, and layer contr
   assert.match(styles, /\.dashboard-action-surface \{[\s\S]*position: absolute;[\s\S]*max-height: min\(520px, calc\(100dvh - 112px\)\)/);
   for (const selector of ["dashboard-action-surface", "provider-action-menu"]) {
     const blocks = [...styles.matchAll(new RegExp(`\\.${selector} \\{([^}]+)\\}`, "g"))];
-    const phoneBlock = blocks.find((match) => match[1].includes("--dashboard-action-sheet-bottom"));
+    const phoneBlock = blocks.find((match) => match[1].includes("--dashboard-action-sheet-max-height"));
     assert.ok(phoneBlock, `${selector} must have a phone positioning block`);
     for (const token of [
       "--dashboard-action-sheet-inline-inset",
@@ -136,15 +136,17 @@ test("each sheet owns one backdrop and one bounded content region", () => {
   assert.match(styles, /\.dashboard-action-surface-scroll \{[\s\S]*min-height: 0;[\s\S]*overflow-y: auto/);
 });
 
-test("larger-screen popovers originate from their own triggers", () => {
+test("large screens keep utility popovers at the trigger and slide documentation in above the dock", () => {
   assert.match(styles, /\.dashboard-action-surface \{[\s\S]*bottom: calc\(100% \+ var\(--dashboard-menu-viewport-gap\)\);[\s\S]*left: calc\(var\(--dashboard-dock-hit-size\) \/ 2\)/);
   assert.match(styles, /@keyframes dashboard-action-popover-in/);
-  assert.match(providerOrbit, /anchor\.getBoundingClientRect\(\)/);
-  assert.match(providerOrbit, /resolveProviderActionPopoverPosition/);
-  assert.match(providerOrbit, /window\.visualViewport/);
-  assert.match(providerOrbit, /left: providerMenuPosition\.left/);
-  assert.match(providerOrbit, /transformOrigin:[\s\S]*providerMenuPosition\.transformOrigin/);
-  assert.doesNotMatch(styles, /inset: auto 16px auto auto/);
+  const wide = styles.match(/@media \(min-width: 701px\) \{\s*\.provider-action-menu-backdrop[^}]*\}\s*\.provider-action-menu \{([^}]+)/)?.[1];
+  assert.ok(wide);
+  assert.match(wide, /--provider-bottom: var\(--dashboard-action-sheet-bottom\)/);
+  assert.match(wide, /inset: auto max\(16px, env\(safe-area-inset-right\)\) var\(--provider-bottom\) auto !important/);
+  assert.match(wide, /max-height: .*100% - var\(--provider-bottom\)/);
+  assert.match(wide, /animation: provider-action-popover-in/);
+  assert.match(styles, /@keyframes provider-action-popover-in[^}]+translateX\(110%\)/);
+  assert.match(styles, /@media \(min-width: 701px\) and \(prefers-reduced-motion: reduce\) \{\s*\.provider-action-menu \{\s*animation: none !important/);
 });
 
 test("Dashboard corrects stale offsets without disabling portal scroll restoration", () => {

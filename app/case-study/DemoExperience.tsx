@@ -16,6 +16,7 @@ import {
   Heart,
   X,
 } from "lucide-react";
+import { createPortal } from "react-dom";
 import { roles, team, type Role } from "./case";
 import { useSupport, type Support } from "./useSupport";
 import { useTour, type Tour } from "./useTour";
@@ -158,6 +159,20 @@ function Controls({
   );
 }
 
+// Portal events bubble through the React frame, not the sheet DOM parent.
+function moveMenuFocus(host: HTMLDivElement, key: string) {
+  const items = [...host.querySelectorAll<HTMLButtonElement>('[role="menu"] button:enabled')];
+  if (!items.length) return;
+  const current = items.findIndex((item) => item === document.activeElement);
+  const last = items.length - 1;
+  switch (key) {
+    case "Home": items[0].focus(); break;
+    case "End": items[last].focus(); break;
+    case "ArrowDown": items[(current + 1) % items.length].focus(); break;
+    case "ArrowUp": items[current <= 0 ? last : current - 1].focus(); break;
+  }
+}
+
 function AppFrame({ tour }: { tour: Tour }) {
   const { role, scene, open, exploring } = tour;
   const screen = scene.screen;
@@ -217,6 +232,16 @@ function AppFrame({ tour }: { tour: Tour }) {
   }, [container]);
   const home = screen === "orbit" || screen === "grid";
   const menu = screen === "menu" || screen === "update";
+  const [phone, setPhone] = useState(false);
+  const [menuHost, setMenuHost] = useState<HTMLDivElement | null>(null);
+  const phoneMenu = menu && phone;
+  useLayoutEffect(() => {
+    const query = window.matchMedia("(max-width: 700px)");
+    const sync = () => setPhone(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
   const showBack = tour.canGoBack || screen === "focus";
   const dialog = screen === "confirm" || screen === "guide";
   const panel = useRef<HTMLDivElement>(null);
@@ -230,8 +255,19 @@ function AppFrame({ tour }: { tour: Tour }) {
         ? headings[screen as keyof typeof headings]
         : team[role].workflow;
 
+  function dismissPhoneMenu() {
+    menuHost?.querySelector<HTMLButtonElement>(".provider-action-menu-backdrop")?.click();
+  }
+
+  const wasPhoneMenu = useRef(false);
   const { returnTo } = tour;
   useLayoutEffect(() => {
+    const restorePlus = wasPhoneMenu.current && screen === "orbit";
+    wasPhoneMenu.current = phoneMenu && exploring;
+    if (restorePlus) {
+      frame.current?.querySelector<HTMLButtonElement>("button.provider-action-hit-target[data-own-note-menu]")?.focus();
+      return;
+    }
     if (panel.current && returnTo) {
       const { link, scrollTop } = returnTo;
       panel.current.scrollTop = scrollTop;
@@ -244,13 +280,13 @@ function AppFrame({ tour }: { tour: Tour }) {
     if (fieldCard !== null) {
       panel.current?.querySelector("h2")?.focus({ preventScroll: true });
     } else if (menu || dialog) {
-      frame.current
+      (phoneMenu ? menuHost : frame.current)
         ?.querySelector<HTMLElement>('[role="menu"] button, [role="dialog"] button')
         ?.focus({ preventScroll: true });
     } else if (!frame.current?.contains(document.activeElement) || !home) {
       (panel.current ?? frame.current)?.focus({ preventScroll: true });
     }
-  }, [screen, exploring, menu, dialog, home, returnTo, fieldCard]);
+  }, [screen, exploring, menu, dialog, home, returnTo, fieldCard, phoneMenu, menuHost]);
   useLayoutEffect(() => {
     const sheet = panel.current;
     // Request cards contain hidden textareas. Start with the sender and event.
@@ -350,7 +386,18 @@ function AppFrame({ tour }: { tour: Tour }) {
           tour.takeOver();
       }}
       onKeyDown={(event) => {
-        if (!event.defaultPrevented && event.key === "Escape" && !home) {
+        if (event.defaultPrevented) return;
+        if (phoneMenu && menuHost && ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+          event.preventDefault();
+          moveMenuFocus(menuHost, event.key);
+          return;
+        }
+        if (event.key === "Escape" && !home) {
+          if (phoneMenu) {
+            event.preventDefault();
+            dismissPhoneMenu();
+            return;
+          }
           const help = panel.current?.querySelector<HTMLElement>(
             '[data-contextual-help] [aria-expanded="true"]',
           );
@@ -417,8 +464,14 @@ function AppFrame({ tour }: { tour: Tour }) {
       />
       <div className={s.canvas} ref={setContainer}>
         <div className={`dashboard-shared-shell ${s.dashboard}`} inert={!home}>
-          {container && <Orbit tour={tour} container={container} />}
+          {container && <Orbit tour={tour} container={phoneMenu && menuHost ? menuHost : container} />}
         </div>
+        {/* Escape the transformed canvas so the dashboard sheet uses the viewport. */}
+        {phone && createPortal(
+          <div ref={setMenuHost} tabIndex={-1} className={s.phoneSheet} data-provider-sheet
+            data-playback={!exploring || undefined} />,
+          document.body,
+        )}
         {screen === "guide" && <VisualGuide role={role} onClose={() => open("orbit")} />}
         {screen === "confirm" && (
           <SessionCompletionConfirmation

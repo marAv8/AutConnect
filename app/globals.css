@@ -1179,22 +1179,22 @@ a {
 @keyframes provider-action-popover-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.97);
+    transform: translateX(110%);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateX(0);
   }
 }
 
 @keyframes provider-action-popover-out {
   from {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateX(0);
   }
   to {
     opacity: 0;
-    transform: translateY(8px) scale(0.97);
+    transform: translateX(110%);
   }
 }
 
@@ -1250,8 +1250,12 @@ a {
 
   .provider-action-menu {
     position: fixed !important;
-    width: min(300px, calc(100vw - 32px));
-    max-height: min(520px, calc(100dvh - 32px));
+    /* Override badge-relative inline coordinates in both orbit portals.
+       Percentages follow the demo canvas or the full dashboard viewport. */
+    --provider-bottom: var(--dashboard-action-sheet-bottom);
+    inset: auto max(16px, env(safe-area-inset-right)) var(--provider-bottom) auto !important;
+    width: clamp(166px, calc(50% - 210px), 300px);
+    max-height: min(520px, calc(100% - var(--provider-bottom) - 16px)) !important;
     z-index: 91 !important;
     transform: none;
     animation: provider-action-popover-in var(--dashboard-action-surface-open-duration)
@@ -1266,6 +1270,48 @@ a {
 
   .provider-action-menu-backdrop--closing {
     animation: provider-action-backdrop-out var(--dashboard-action-surface-close-duration) ease-in both;
+  }
+}
+
+/* On tablets the tour rail can leave less than 600px for the dashboard.
+   Reserve the badge radius plus room for its signal before fitting the menu. */
+@media (min-width: 701px) and (max-width: 1199px) {
+  .provider-action-menu {
+    --menu-room: calc(50% - var(--orbit-right) - 10px);
+    --menu-inset: max(env(safe-area-inset-right), clamp(8px, var(--menu-room) - 166px, 16px));
+    right: var(--menu-inset) !important;
+    max-width: calc(var(--menu-room) - var(--menu-inset));
+    padding-inline: clamp(4px, (var(--menu-room) - 124px) / 2, 16px);
+  }
+
+  .provider-action-menu .dashboard-action-surface-scroll {
+    container-type: inline-size;
+    scrollbar-gutter: auto;
+  }
+
+  .provider-action-menu .dashboard-action-row {
+    padding-inline: clamp(0px, 50% - 54px, 10px);
+    overflow-wrap: anywhere;
+  }
+
+  /* Keep “Communication” intact when the demo rail leaves a very narrow column. */
+  @container (width < 107px) {
+    .provider-action-menu .dashboard-action-row {
+      font-size: 13px;
+    }
+  }
+}
+
+/* The tour frame can extend below a short landscape viewport. */
+@media (min-width: 701px) and (max-height: 610px) {
+  [data-demo] .provider-action-menu {
+    --provider-bottom: max(var(--dashboard-action-sheet-bottom), calc(610px - 100dvh + 16px));
+  }
+}
+
+@media (min-width: 701px) and (prefers-reduced-motion: reduce) {
+  .provider-action-menu {
+    animation: none !important;
   }
 }
 

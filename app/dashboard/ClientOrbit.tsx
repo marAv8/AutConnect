@@ -284,6 +284,14 @@ export default function ClientOrbit({
 
     return arrangedProviders;
   })();
+  // The menu and orbit share a center line within the dashboard or demo frame.
+  const rightmostBadge = menuProviderId
+    ? providers.reduce((edge, _, index) => {
+        const { x } = providerOrbitPoint(index, providers.length, providerDistance);
+        return Math.max(edge, x + spokeSize / 2);
+      }, centerSize / 2)
+    : 0;
+
   const getProviderSignalState = (providerId: string, isMe: boolean) => {
     const readableEntriesForProvider = (client.entries ?? []).filter(
       (entry) => entry.providerId === providerId && isReadableEntryKind(entry.kind)
@@ -1161,18 +1169,10 @@ export default function ClientOrbit({
                       completeOwnNotesPromptDismiss();
                     }
                   }}
-                  style={
-                    providerMenuPosition
-                      ? {
-                          left: providerMenuPosition.left,
-                          top: providerMenuPosition.top,
-                          bottom: providerMenuPosition.bottom,
-                          maxHeight: providerMenuPosition.maxHeight,
-                          transformOrigin:
-                            providerMenuPosition.transformOrigin,
-                        }
-                      : { top: actionMenuTop }
-                  }
+                  style={{
+                    ...(providerMenuPosition ?? { top: actionMenuTop }),
+                    "--orbit-right": `${rightmostBadge}px`,
+                  } as CSSProperties & { "--orbit-right": string }}
                 >
                   <div className="dashboard-action-surface-scroll">
             {showCompletedAuthorPrimary ? (
