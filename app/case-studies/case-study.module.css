@@ -180,16 +180,48 @@
   margin-top: 16px;
 }
 
-.capture {
-  display: block;
-  width: min(100%, max(280px, 100dvh - 310px));
-  cursor: zoom-in;
+.carousel {
+  width: min(100%, max(340px, 100dvh - 310px));
+  aspect-ratio: 842 / 848;
+  min-height: clamp(336px, 100dvh - 230px, 404px);
+  container-type: size;
 }
 
-.capture img {
+.carousel > [data-demo] {
   display: block;
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Keep the demo's minimum badge sizes in proportion inside the smaller page frame. */
+@container (height < 700px) {
+  .carousel > [data-demo] { zoom: .88; }
+}
+@container (height < 610px) {
+  .carousel > [data-demo] { zoom: .8; }
+}
+@container (height < 490px) {
+  .carousel > [data-demo] { zoom: .68; }
+}
+
+@container (height < 395px) {
+  .carousel > [data-demo] { zoom: .58; }
+}
+
+.carousel :global(.dashboard-workspace-layout) {
+  min-height: 0;
+}
+
+.carousel > [data-demo] > div {
   width: 100%;
-  height: auto;
+  height: 100%;
+  border-radius: 24px;
+}
+
+.light {
+  margin: 4px auto 0;
 }
 
 .preview .demo {

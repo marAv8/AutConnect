@@ -55,12 +55,10 @@ test("both chapter pagers work by keyboard and preserve the public links", async
   await bottom.getByRole("link", { name: "Next chapter" }).press("Enter");
   await expect(page).toHaveURL(/chapter=4$/);
   await checkChapter(4, "Field Observation");
-  const image = page.getByRole("link", { name: "View full Field Observation screenshot" });
+  await expect(page.getByRole("img", { name: /ReVa/ })).toBeVisible();
   const demo = page.locator("article").getByRole("link", { name: "Demo", exact: true });
   await expect(demo).toHaveAttribute("href", "/demo");
   await top.getByRole("link").focus();
-  await page.keyboard.press(tab);
-  await expect(image).toBeFocused();
   await page.keyboard.press(tab);
   await expect(demo).toBeFocused();
   await page.keyboard.press("Enter");
@@ -92,36 +90,35 @@ test("case study chapter pages fit a narrow mobile viewport", async ({ page }) =
   }
 });
 
-test("the complete ReVa carousel fits the page and opens the same original image", async ({ page }) => {
+test("page four keeps the supervisor carousel on its opening scene", async ({ page }) => {
   await page.goto("/case-studies?chapter=4");
-  const image = page.getByRole("img", { name: /ReVa/ });
-  await image.evaluate((node: HTMLImageElement) => node.decode());
-  for (const [width, height] of [[320, 568], [390, 844], [620, 800], [768, 1024], [1280, 800], [1440, 900]]) {
+  const preview = page.getByRole("img", { name: /ReVa/ });
+  await expect(preview.locator("img")).toHaveCount(0);
+  await expect(preview.locator("[inert]")).toHaveCount(1);
+  await expect(preview.getByRole("button")).toHaveCount(0);
+  await expect(preview.getByText("Client List")).toBeVisible();
+  await expect(preview.getByText("Iris B — BCBA")).toBeVisible();
+  await expect(preview.locator(".glass-provider-badge")).toHaveCount(6);
+  await expect(preview.locator(".glass-client-badge")).toContainText("ReVa");
+  await expect(preview.locator(".dashboard-utility-controls button")).toHaveCount(3);
+  await expect(preview.locator(".provider-action-hit-target[data-own-note-menu]")).toBeVisible();
+
+  for (const [width, height] of [[320, 568], [375, 667], [390, 844], [620, 800], [768, 1024], [1280, 800], [1440, 900]]) {
     await page.setViewportSize({ width, height });
-    const size = await image.evaluate((node: HTMLImageElement) => {
-      const bounds = node.getBoundingClientRect();
-      const frame = node.parentElement!.getBoundingClientRect();
-      return {
-        original: [node.naturalWidth, node.naturalHeight],
-        ratio: bounds.width / bounds.height,
-        fits: bounds.left >= frame.left - 1 && bounds.right <= frame.right + 1 &&
-          bounds.top >= frame.top - 1 && bounds.bottom <= frame.bottom + 1 &&
-          document.documentElement.scrollWidth <= window.innerWidth,
-        sameImage: node.currentSrc === node.closest("a")?.href,
-      };
-    });
-    expect(size.original).toEqual([1684, 1696]);
-    expect(size.ratio).toBeCloseTo(1684 / 1696, 2);
-    expect(size.fits).toBe(true);
-    expect(size.sameImage).toBe(true);
-    await expect(image).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => preview.evaluate((node) => {
+      const frame = node.getBoundingClientRect();
+      const badges = [...node.querySelectorAll(".glass-provider-badge, .glass-client-badge")]
+        .map((badge) => badge.getBoundingClientRect());
+      const dock = node.querySelector(".dashboard-utility-controls")!.getBoundingClientRect();
+      return document.documentElement.scrollWidth <= innerWidth &&
+        dock.bottom <= frame.bottom + 1 && badges.length === 7 &&
+        badges.every((a, i) => a.left >= frame.left && a.right <= frame.right &&
+          a.top >= frame.top && a.bottom <= dock.top &&
+          badges.slice(i + 1).every((b) =>
+            Math.hypot(a.x + a.width / 2 - b.x - b.width / 2,
+              a.y + a.height / 2 - b.y - b.height / 2) >= (a.width + b.width) / 2));
+    }), { message: `carousel clearance at ${width}×${height}` }).toBe(true);
     await expect(page.locator('article a[href="/demo"]')).toBeInViewport({ ratio: 1 });
   }
-  await page.setViewportSize({ width: 320, height: 568 });
-  await page.getByRole("link", { name: "View full Field Observation screenshot" }).click();
-  await expect(page).toHaveURL(/field-observation.*\.png$/);
-  await page.goBack();
-  await expect(page).toHaveURL(/chapter=4$/);
-  await page.locator('article a[href="/demo"]').click();
-  await expect(page.getByRole("heading", { name: "Explore AutConnect" })).toBeVisible();
+  await expect(preview.locator(".provider-action-menu")).toHaveCount(0);
 });

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import carousel from "./field-observation.png";
+import CarouselPreview from "./CarouselPreview";
 import styles from "./case-study.module.css";
 
 const chapters = [
@@ -94,20 +93,7 @@ const chapters = [
     preview: true,
     content: (
       <div className={styles.preview}>
-        <a
-          className={styles.capture}
-          href={carousel.src}
-          aria-label="View full Field Observation screenshot"
-          aria-describedby="carousel-image"
-        >
-          <Image
-            id="carousel-image"
-            src={carousel}
-            unoptimized
-            loading="eager"
-            alt="The supervisor’s carousel shows ReVa surrounded by six team members, with a plus beside Iris, the supervisor."
-          />
-        </a>
+        <CarouselPreview />
         <Link className={styles.demo} href="/demo">Demo</Link>
       </div>
     ),
