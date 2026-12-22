@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import ChapterCard from "./ChapterCard";
 import CarouselPreview from "./CarouselPreview";
 import styles from "./case-study.module.css";
 
@@ -154,7 +155,7 @@ export default async function CaseStudiesPage(props: PageProps) {
         <Link href="/demo">Demo</Link>
         <Link href="/login">Sign in</Link>
       </nav>
-      <article className={styles.document} data-preview={chapter.preview} aria-labelledby="case-title">
+      <ChapterCard key={number} className={styles.document} aria-labelledby="case-title">
         <header className={styles.header}>
           {chapter.preview ? (
             <h1 id="case-title">{chapter.title}</h1>
@@ -164,18 +165,21 @@ export default async function CaseStudiesPage(props: PageProps) {
           <span className={styles.fictional}>Fictional case</span>
           <ChapterNav number={number} label="Case study chapters" />
         </header>
-        {chapter.preview ? (
-          chapter.content
-        ) : (
-          <div className={styles.prose}>
-            <h1 id="case-title">{chapter.title}</h1>
-            {chapter.content}
-          </div>
-        )}
+        <div className={styles.content} data-chapter-content data-preview={chapter.preview} tabIndex={chapter.preview ? undefined : 0}
+          role="region" aria-labelledby="case-title">
+          {chapter.preview ? (
+            chapter.content
+          ) : (
+            <div className={styles.prose}>
+              <h1 id="case-title">{chapter.title}</h1>
+              {chapter.content}
+            </div>
+          )}
+        </div>
         <footer className={styles.footer}>
           <ChapterNav number={number} label="End of chapter" />
         </footer>
-      </article>
+      </ChapterCard>
     </main>
   );
 }

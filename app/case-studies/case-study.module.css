@@ -1,9 +1,22 @@
+:global(body):has(> .page) { min-height: 0; }
+
 .page {
   --ink: #213447;
   --muted: #475d70;
   --recess: inset 2px 3px 6px rgb(49 65 83 / 14%), inset -2px -2px 4px #fff;
-  min-height: 100dvh;
-  padding: 18px clamp(14px, 4vw, 48px) 48px;
+  --page-top: 18px;
+  --page-bottom: 20px;
+  --page-bottom: clamp(8px, 3dvh, 32px);
+  --page-inline: clamp(14px, 4vw, 48px);
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: max(var(--page-top), env(safe-area-inset-top))
+    max(var(--page-inline), env(safe-area-inset-right))
+    max(var(--page-bottom), env(safe-area-inset-bottom))
+    max(var(--page-inline), env(safe-area-inset-left));
   background: radial-gradient(ellipse at 20% 0%, #f5f6f8, #e6eaee 65%, #dfe4ea);
   color: var(--ink);
   color-scheme: light;
@@ -21,11 +34,12 @@
 }
 
 .nav, .document {
-  max-width: 900px;
+  width: min(100%, 900px);
   margin-inline: auto;
 }
 
 .nav {
+  flex: none;
   display: flex;
   align-items: center;
   gap: clamp(14px, 3vw, 28px);
@@ -49,6 +63,11 @@
 }
 
 .document {
+  --card-inline: clamp(20px, 6vw, 80px);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   background: linear-gradient(135deg, #f1f4f7, #e7ecf1);
   box-shadow:
     -10px -10px 24px rgb(255 255 255 / 86%),
@@ -56,7 +75,41 @@
     inset 1px 1px 1px #fff,
     inset -1px -1px 2px rgb(59 78 97 / 10%);
   border-radius: 32px;
-  padding: clamp(20px, 4vw, 36px) clamp(20px, 6vw, 80px);
+  padding: 12px 8px;
+  padding-block: clamp(8px, 2dvh, 20px);
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  scrollbar-width: thin;
+  scrollbar-color: #aab5bf transparent;
+  padding-inline: max(6px, calc(var(--card-inline) - 16px));
+}
+
+.content:not([data-preview]) { touch-action: pan-y pinch-zoom; }
+
+.content:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.content[data-preview] {
+  container-type: size;
+  scrollbar-gutter: auto;
+}
+
+.content::-webkit-scrollbar { width: 6px; }
+.content::-webkit-scrollbar-thumb {
+  background: #aab5bf;
+  border-radius: 999px;
+}
+
+.header, .footer {
+  flex: none;
+  padding-inline: calc(var(--card-inline) - 8px);
 }
 
 .header {
@@ -150,7 +203,7 @@
 .footer {
   display: grid;
   justify-items: center;
-  margin-top: 28px;
+  margin-top: 4px;
 }
 
 .nav a:hover {
@@ -159,31 +212,25 @@
 }
 
 @media (max-width: 620px) {
-  .page { padding-block: 8px 28px; }
+  .page { --page-top: 8px; --page-bottom: 8px; }
   .nav { margin-bottom: 12px; }
   .document { border-radius: 24px; }
   .header { grid-template-columns: 1fr auto; gap: 12px 6px; }
   .header .pager { grid-area: 2 / 1 / 3 / -1; }
   .prose { margin-top: 14px; }
-  .footer { margin-top: 20px; }
-}
-
-.document[data-preview] {
-  padding-block: 20px;
 }
 
 .preview {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  gap: 20px;
-  margin-top: 16px;
+  gap: 8px;
+  padding-block: 4px;
 }
 
 .carousel {
-  width: min(100%, max(340px, 100dvh - 310px));
+  width: min(100%, max(110px, calc((100cqh - 64px) * 842 / 848)));
   aspect-ratio: 842 / 848;
-  min-height: clamp(336px, 100dvh - 230px, 404px);
   container-type: size;
 }
 
@@ -208,6 +255,16 @@
 
 @container (height < 395px) {
   .carousel > [data-demo] { zoom: .58; }
+}
+
+@container (height < 335px) {
+  .carousel > [data-demo] { zoom: .45; }
+}
+@container (height < 265px) {
+  .carousel > [data-demo] { zoom: .34; }
+}
+@container (height < 200px) {
+  .carousel > [data-demo] { zoom: .25; }
 }
 
 .carousel :global(.dashboard-workspace-layout) {
@@ -237,23 +294,3 @@
 
 .demo:hover { text-decoration: underline; text-underline-offset: 4px; }
 .demo:active { box-shadow: var(--recess); }
-.document[data-preview] .footer { margin-top: 12px; }
-
-@media (max-width: 620px) {
-  .preview {
-    margin-inline: -8px;
-    gap: 16px;
-  }
-}
-
-@media (max-height: 800px) {
-  .page:has(.document[data-preview]) { padding-bottom: 12px; }
-  .document[data-preview] { padding-block: 12px; }
-  .document[data-preview] .footer { margin-top: 4px; }
-  .preview { margin-top: 8px; gap: 12px; }
-}
-
-@media (max-height: 720px) {
-  .page:has(.document[data-preview]) { padding-top: 4px; }
-  .page:has(.document[data-preview]) .nav { margin-bottom: 6px; }
-}

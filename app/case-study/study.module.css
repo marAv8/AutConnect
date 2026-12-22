@@ -1021,6 +1021,15 @@
     margin-right: 2px;
     background-image: url("./utility-inbox.svg");
   }
+  /* Only the interactive demo has a .demo wrapper. Keep the story preview unchanged. */
+  .demo .frame :global(.dashboard-info-control .dashboard-utility-arrival-visual)::after,
+  .demo .exampleInfo {
+    background: url("./utility-ink.svg") left center / 200% auto no-repeat;
+  }
+  .demo .frame :global(.dashboard-case-support-control .dashboard-utility-arrival-visual)::after,
+  .demo .exampleInbox {
+    background: url("./utility-ink.svg") right center / 200% auto no-repeat;
+  }
   .frame :global(.dashboard-utility-arrival-visual:has(.dashboard-case-support-icon--quiet))::after {
     opacity: 0.9;
   }

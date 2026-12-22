@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="stem" d="M20 17 V43"/>
+    <path id="review" d="M9 43 V7 H18 C34 7 34 25 18 25 H9 M18 25 L32 43"/>
+    <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="9" y1="5" x2="23" y2="43">
+      <stop stop-color="#e0e5ed" stop-opacity=".45"/>
+      <stop offset=".21" stop-color="#808590" stop-opacity=".18"/>
+      <stop offset=".4" stop-color="#d9dfe8" stop-opacity=".48"/>
+      <stop offset=".65" stop-color="#727984" stop-opacity=".08"/>
+      <stop offset=".97" stop-color="#bfc5ce" stop-opacity=".28"/>
+    </linearGradient>
+    <radialGradient id="glint" gradientUnits="userSpaceOnUse" cx="18.9" cy="5.8" r="2.4" fx="18.9" fy="5.8">
+      <stop stop-color="#f7faff" stop-opacity=".78"/>
+      <stop offset=".5" stop-color="#949ca8" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#949ca8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- The opaque strokes define the silhouettes independently of the reflections. -->
+  <svg width="36" height="36" viewBox="0 0 40 48">
+    <circle cx="20" cy="7" r="3" fill="#101114"/>
+    <circle cx="20" cy="7" r="3" fill="url(#glint)"/>
+    <use href="#stem" stroke="#101114" stroke-width="3.2"/>
+    <use href="#stem" stroke="url(#sheen)" stroke-width=".85" transform="translate(-.65 -.45)"/>
+  </svg>
+  <svg x="40.5" y="4.5" width="27" height="27" viewBox="0 0 40 48">
+    <use href="#review" stroke="#101114" stroke-width="2.8"/>
+    <use href="#review" stroke="url(#sheen)" stroke-width=".75" transform="translate(-.55 -.45)"/>
+  </svg>
+</svg>

@@ -25,7 +25,7 @@ export default function CarouselPreview() {
   }, [support, tour]);
 
   return (
-    <div className={styles.carousel} role="img"
+    <div className={styles.carousel} data-carousel role="img"
       aria-label="Iris B — BCBA views ReVa’s team in AutConnect. Alex, Lev, Uma, Kit, Nia and Iris surround ReVa. The plus beside Iris opens documentation in the demo.">
       <div className={demo.root} data-demo inert aria-hidden="true">
         <div className={demo.frame}>

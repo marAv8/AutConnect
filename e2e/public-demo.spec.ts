@@ -43,7 +43,11 @@ test("both chapter pagers work by keyboard and preserve the public links", async
   await expect(top.getByRole("link", { name: "Next chapter" })).toBeFocused();
   await expect(top.getByRole("link")).toHaveCSS("outline-style", "solid");
   await page.keyboard.press(tab);
+  await expect(page.locator("[data-chapter-content]")).toBeFocused();
+  await page.keyboard.press(tab);
   await expect(bottom.getByRole("link")).toBeFocused();
+  await page.keyboard.press(`Shift+${tab}`);
+  await expect(page.locator("[data-chapter-content]")).toBeFocused();
   await page.keyboard.press(`Shift+${tab}`);
   await expect(top.getByRole("link")).toBeFocused();
   await page.keyboard.press("Enter");
@@ -103,7 +107,7 @@ test("page four keeps the supervisor carousel on its opening scene", async ({ pa
   await expect(preview.locator(".dashboard-utility-controls button")).toHaveCount(3);
   await expect(preview.locator(".provider-action-hit-target[data-own-note-menu]")).toBeVisible();
 
-  for (const [width, height] of [[320, 568], [375, 667], [390, 844], [620, 800], [768, 1024], [1280, 800], [1440, 900]]) {
+  for (const [width, height] of [[320, 480], [320, 568], [375, 667], [390, 844], [620, 800], [768, 1024], [1280, 800], [1440, 900]]) {
     await page.setViewportSize({ width, height });
     await expect.poll(() => preview.evaluate((node) => {
       const frame = node.getBoundingClientRect();
@@ -121,4 +125,54 @@ test("page four keeps the supervisor carousel on its opening scene", async ({ pa
     await expect(page.locator('article a[href="/demo"]')).toBeInViewport({ ratio: 1 });
   }
   await expect(preview.locator(".provider-action-menu")).toHaveCount(0);
+});
+
+test("case study keeps the card stable and switches chapters with horizontal swipes", async ({ page }) => {
+  for (const [width, height] of [[320, 480], [375, 667], [768, 1024], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/case-studies");
+    const card = page.locator("article");
+    const content = card.locator("[data-chapter-content]");
+    const original = await card.boundingBox();
+    const swipe = async (dx: number, dy = 0, target = card.locator("[data-chapter-content] p, header h1").first()) => {
+      await page.waitForLoadState("networkidle");
+      await target.evaluate((node, { dx, dy }) => {
+        const point = (x: number, y: number) => ({ clientX: x, clientY: y });
+        const dispatch = (type: string, touch: ReturnType<typeof point>, active: boolean) => {
+          const event = new Event(type, { bubbles: true });
+          Object.defineProperties(event, {
+            touches: { value: active ? [touch] : [] },
+            changedTouches: { value: [touch] },
+          });
+          node.dispatchEvent(event);
+        };
+        dispatch("touchstart", point(150, 180), true);
+        dispatch("touchmove", point(150 + dx, 180 + dy), true);
+        dispatch("touchend", point(150 + dx, 180 + dy), false);
+      }, { dx, dy });
+    };
+    await swipe(80);
+    await swipe(-35);
+    await swipe(-80, 100);
+    await swipe(-80, 0, card.getByRole("link", { name: "Next chapter" }).first());
+    await expect(page).toHaveURL(/\/case-studies$/);
+    if (width === 320) {
+      expect(await content.evaluate((node) => {
+        node.scrollTop = 100;
+        return node.scrollTop;
+      })).toBeGreaterThan(0);
+    }
+    for (const chapter of [2, 3, 4]) {
+      await swipe(-85);
+      await expect(page).toHaveURL(new RegExp(`chapter=${chapter}$`));
+      await expect.poll(() => card.boundingBox()).toEqual(original);
+      expect(await content.evaluate((node) => node.scrollTop)).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
+    }
+    await swipe(-85);
+    await swipe(85, 0, card.locator("[data-carousel]"));
+    await expect(page).toHaveURL(/chapter=4$/);
+    await swipe(85);
+    await expect(page).toHaveURL(/chapter=3$/);
+  }
 });
