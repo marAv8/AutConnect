@@ -92,11 +92,11 @@ test("case study chapter pages fit a narrow mobile viewport", async ({ page }) =
   }
 });
 
-test("the original ReVa image opens in full and the mobile crop keeps the team visible", async ({ page }) => {
+test("the complete ReVa carousel fits the page and opens the same original image", async ({ page }) => {
   await page.goto("/case-studies?chapter=4");
   const image = page.getByRole("img", { name: /ReVa/ });
   await image.evaluate((node: HTMLImageElement) => node.decode());
-  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 800]]) {
+  for (const [width, height] of [[320, 568], [390, 844], [620, 800], [768, 1024], [1280, 800], [1440, 900]]) {
     await page.setViewportSize({ width, height });
     const size = await image.evaluate((node: HTMLImageElement) => {
       const bounds = node.getBoundingClientRect();
@@ -104,16 +104,17 @@ test("the original ReVa image opens in full and the mobile crop keeps the team v
       return {
         original: [node.naturalWidth, node.naturalHeight],
         ratio: bounds.width / bounds.height,
-        // The outer edges of the six badges in the supplied screenshot.
-        teamVisible: bounds.left + bounds.width * 1145 / 2444 >= frame.left &&
-          bounds.left + bounds.width * 1920 / 2444 <= frame.right &&
-          bounds.top + bounds.height * 578 / 1782 >= frame.top &&
-          bounds.top + bounds.height * 1414 / 1782 <= frame.bottom,
+        fits: bounds.left >= frame.left - 1 && bounds.right <= frame.right + 1 &&
+          bounds.top >= frame.top - 1 && bounds.bottom <= frame.bottom + 1 &&
+          document.documentElement.scrollWidth <= window.innerWidth,
+        sameImage: node.currentSrc === node.closest("a")?.href,
       };
     });
-    expect(size.original).toEqual([2444, 1782]);
-    expect(size.ratio).toBeCloseTo(2444 / 1782, 2);
-    expect(size.teamVisible).toBe(true);
+    expect(size.original).toEqual([1684, 1696]);
+    expect(size.ratio).toBeCloseTo(1684 / 1696, 2);
+    expect(size.fits).toBe(true);
+    expect(size.sameImage).toBe(true);
+    await expect(image).toBeInViewport({ ratio: 1 });
     await expect(page.locator('article a[href="/demo"]')).toBeInViewport({ ratio: 1 });
   }
   await page.setViewportSize({ width: 320, height: 568 });

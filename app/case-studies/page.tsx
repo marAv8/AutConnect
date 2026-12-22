@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import carousel from "./field-observation.png";
 import styles from "./case-study.module.css";
 
@@ -107,7 +107,6 @@ const chapters = [
             loading="eager"
             alt="The supervisor’s carousel shows ReVa surrounded by six team members, with a plus beside Iris, the supervisor."
           />
-          <span aria-hidden="true"><Expand size={19} /></span>
         </a>
         <Link className={styles.demo} href="/demo">Demo</Link>
       </div>

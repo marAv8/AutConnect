@@ -174,6 +174,7 @@
 
 .preview {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 20px;
   margin-top: 16px;
@@ -181,11 +182,7 @@
 
 .capture {
   display: block;
-  position: relative;
-  width: min(100%, max(540px, 84dvh));
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgb(54 74 97 / 12%);
+  width: min(100%, max(280px, 100dvh - 310px));
   cursor: zoom-in;
 }
 
@@ -193,19 +190,6 @@
   display: block;
   width: 100%;
   height: auto;
-}
-
-.capture span {
-  display: grid;
-  place-items: center;
-  position: absolute;
-  bottom: 8px;
-  right: 8px;
-  width: 44px;
-  height: 44px;
-  background: rgb(248 250 252 / 90%);
-  border-radius: 50%;
-  box-shadow: 0 2px 6px rgb(54 74 97 / 14%);
 }
 
 .preview .demo {
@@ -227,22 +211,6 @@
   .preview {
     margin-inline: -8px;
     gap: 16px;
-  }
-
-  /* Frame a 960px square around ReVa (1530, 996) in the 2444 × 1782 capture.
-     The image link always opens the full, original PNG. */
-  .capture {
-    width: min(100%, 400px);
-    aspect-ratio: 1;
-  }
-
-  .capture img {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    max-width: none;
-    width: calc(100% * 2444 / 960);
-    transform: translate(-62.6%, -55.9%);
   }
 }
 
