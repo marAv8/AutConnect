@@ -236,6 +236,7 @@
 
 .carousel > [data-demo] {
   display: block;
+  width: 100%;
   background: transparent;
   padding: 0;
   min-height: 0;
@@ -275,10 +276,6 @@
   width: 100%;
   height: 100%;
   border-radius: 24px;
-}
-
-.light {
-  margin: 4px auto 0;
 }
 
 .preview .demo {

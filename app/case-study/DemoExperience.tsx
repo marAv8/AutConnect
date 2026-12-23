@@ -171,7 +171,7 @@ function moveMenuFocus(host: HTMLDivElement, key: string) {
   }
 }
 
-function AppFrame({ tour }: { tour: Tour }) {
+export function AppFrame({ tour, presentation = false }: { tour: Tour; presentation?: boolean }) {
   const { role, scene, open, exploring } = tour;
   const screen = scene.screen;
   const [tip, setTip] = useState<{
@@ -462,10 +462,10 @@ function AppFrame({ tour }: { tour: Tour }) {
       />
       <div className={s.canvas} ref={setContainer}>
         <div className={`dashboard-shared-shell ${s.dashboard}`} inert={!home}>
-          {container && <Orbit tour={tour} container={phoneMenu && menuHost ? menuHost : container} />}
+          {container && <Orbit tour={tour} showInfo={presentation} container={phoneMenu && menuHost ? menuHost : container} />}
         </div>
         {/* Escape the transformed canvas so the dashboard sheet uses the viewport. */}
-        {phone && createPortal(
+        {phone && !presentation && createPortal(
           <div ref={setMenuHost} tabIndex={-1} className={s.phoneSheet} data-provider-sheet
             data-playback={!exploring || undefined} />,
           document.body,

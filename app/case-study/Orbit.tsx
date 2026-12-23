@@ -100,7 +100,7 @@ function useMoreHop() {
   return dock;
 }
 
-export function Orbit({ tour, container }: { tour: Tour; container: HTMLElement }) {
+export function Orbit({ tour, container, showInfo = false }: { tour: Tour; container: HTMLElement; showInfo?: boolean }) {
   const { role, scene, open, read, cue } = tour;
   const [arrival] = useState<DashboardArrivalCoordinator>(() => {
     const played = new Set<DashboardArrivalPhase>();
@@ -124,7 +124,7 @@ export function Orbit({ tour, container }: { tour: Tour; container: HTMLElement 
   const utilities = (
     <DashboardArrivalUtilities arrivalCoordinator={arrival}>
       <div ref={dock} className="dashboard-utility-controls">
-        {supervisor ? (
+        {supervisor && !showInfo ? (
           <ProviderDashboardMoreMenu
             canAttachExistingClient={false}
             onOpenGuide={guide}
