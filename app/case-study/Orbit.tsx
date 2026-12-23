@@ -38,7 +38,7 @@ function snapshot({ role, scene, drafts, read, signal, published }: Tour): Dashb
       .filter((id) => published(id) || (id === role && scene.saved))
       .map((id) => {
         // Caregiver choices share incrementally. Reveal the author's signal
-        // when the form closes so its pulse isn't spent behind the card.
+        // when the form closes so its rotation isn't spent behind the card.
         const inContext =
           id === role && (scene.screen === "context" || scene.screen === "morning") && !scene.saved;
         const completed = published(id) && !inContext;

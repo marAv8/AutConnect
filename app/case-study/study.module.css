@@ -1049,7 +1049,6 @@
 }
 .frame :global(.dashboard-team-focus-signal),
 .frame :global(.glass-badge-action--signal) {
-  --signal-blue: 69 76 255;
   --provider-glass: 88 94 236;
 }
 .frame :global(.glass-badge-action--signal) {
@@ -1070,7 +1069,7 @@
   box-shadow: none;
   animation: none;
 }
-/* Move only the refracted light. The lamp reflection and particle origin stay fixed. */
+/* Turn the refracted highlights beneath a fixed room reflection. */
 .frame :global(.dashboard-team-focus-signal)::before {
   content: "";
   position: absolute;
@@ -1083,85 +1082,121 @@
     radial-gradient(ellipse 22% 36% at 80% 42%, rgb(98 69 255 / 53%), transparent);
   transform: rotate(-22deg) scaleY(.83);
 }
-@property --study-glint {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 0%;
-}
-/* Keep highlights inside the glass and the animated wave independent of its tint. */
+/* Keep the room reflection stationary while the internal highlights rotate. */
 .dashboard :global(.dashboard-case-support-badge),
+.demo .exampleReviewSignal,
 .frame :global(.glass-badge-action--signal) {
+  --signal-highlights:
+    radial-gradient(ellipse 14% 10% at 29% 20%, white 24%, transparent),
+    radial-gradient(ellipse 18% 9% at 66% 85%, rgb(221 243 255 / 72%), transparent);
   background:
-    radial-gradient(ellipse 14% 10% at calc(29% + var(--study-glint, 0%)) 20%, white 24%, transparent),
-    radial-gradient(ellipse 18% 9% at calc(66% - var(--study-glint, 0%)) 85%, rgb(221 243 255 / 72%), transparent),
+    var(--stationary-highlights, var(--signal-highlights)),
     url("./signal-sphere-pearl.svg") center / cover,
     radial-gradient(circle at 60% 46%, rgb(var(--transmitted) / 48%), transparent 53%),
     linear-gradient(145deg, rgb(var(--glass) / 72%), rgb(var(--glass) / 55%) 54%, rgb(var(--glass) / 85%)) !important;
   box-shadow: none !important;
 }
-/* Draw at full spread so the flecks stay fine. Start inside each sphere.
-   Team Focus has a larger core and keeps its original three-pulse cadence. */
-.frame :global(.dashboard-team-focus-pulse-ring) {
-  inset: -70%;
-  --wave-start: 0.39;
-  --wave-inner: var(--focus-blue);
-  --wave-outer: var(--provider-glass);
-}
 .frame :global(.glass-badge-action--signal)::after {
-  inset: -150%;
-  --wave-start: 0.23;
-}
-.frame :global(.dashboard-team-focus-pulse-ring),
-.frame :global(.glass-badge-action--signal)::after {
-  border: 0;
-  background:
-    url("./signal-dust.svg") center / contain no-repeat,
-    radial-gradient(
-      circle closest-side,
-      transparent 32%,
-      rgb(var(--wave-inner, var(--signal-blue)) / 38%) 50%,
-      rgb(var(--signal-blue) / 24%) 61%,
-      rgb(var(--wave-outer, 53 66 255) / 68%) 74%,
-      rgb(var(--wave-outer, 110 143 255) / 33%) 84%,
-      transparent 96%
-    );
+  content: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* One continuous turn across the three echoes at 320, 1820 and 3320ms. */
-  .frame :global(.dashboard-team-focus-signal--unread)::before {
-    animation: focusTurn 4s cubic-bezier(.28, 0, .72, 1) 320ms both;
+  /* Scale the visual only. The button and its arrival transform stay independent. */
+  .demo :global(.dashboard-case-support-badge),
+  .demo .exampleReviewSignal,
+  .frame :global(.glass-badge-action--signal-turn),
+  .frame :global(.dashboard-team-focus-signal--turn) {
+    --activation-scale: 1.13;
+    --activation-rise: 200ms;
+    --turn-angle: 1turn;
+    --turn-ease: cubic-bezier(.35, 0, .65, 1);
+    --pearl-contrast: .78;
+    transform-origin: center;
+    animation:
+      activateSignal var(--activation-rise) ease-out var(--turn-delay),
+      settleSignal calc(var(--turn-time) - var(--activation-rise)) ease-in-out
+        calc(var(--turn-delay) + var(--activation-rise));
   }
-  .frame :global(.glass-badge-action--signal-pulse) {
-    animation: reflectedLight 1s ease-in-out;
+  .demo :global(.dashboard-case-support-badge),
+  .demo .exampleReviewSignal,
+  .frame :global(.glass-badge-action--signal-turn) {
+    --turn-time: 3s;
+    --turn-delay: 320ms;
+    --stationary-highlights: none;
   }
-  .frame :global(.dashboard-team-focus-pulse-ring),
-  .frame :global(.glass-badge-action--signal-pulse)::after {
-    animation-name: providerRipple;
-    animation-timing-function: cubic-bezier(0.2, 0.62, 0.3, 1);
+  .demo :global(.dashboard-case-support-badge),
+  .demo .exampleReviewSignal {
+    --refraction-core: #aa1739db;
+    --refraction-edge: #f05e7480;
+    --refraction-light: #ffadbbce;
   }
+  .demo :global(.dashboard-case-support-badge) {
+    --rest-scale: 1.05;
+    --activation-scale: 1.1865;
+    transform-origin: 21.7157% 78.2843%;
+  }
+  .frame :global(.dashboard-team-focus-signal--turn) {
+    --turn-time: 5s;
+    --turn-delay: 0ms;
+  }
+  /* Diffuse refraction moves independently of the fixed pearl room reflection. */
+  .demo :global(.dashboard-case-support-badge)::before,
+  .demo .exampleReviewSignal::before,
+  .frame :global(.glass-badge-action--signal-turn)::before,
+  .frame :global(.dashboard-team-focus-signal--turn)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(ellipse 40% 28% at 34% 32%, #fffaff, #e1daff99 47%, transparent),
+      radial-gradient(ellipse 46% 63% at 73% 56%, var(--refraction-core, #5740d6db), var(--refraction-edge, #7368e880) 54%, transparent),
+      radial-gradient(ellipse 58% 27% at 40% 76%, var(--refraction-light, #adbfffce), transparent);
+    animation:
+      materialTurn var(--turn-time) var(--turn-ease) var(--turn-delay),
+      pearlContrast var(--turn-time) linear var(--turn-delay);
+  }
+  .demo :global(.dashboard-case-support-badge)::after,
+  .demo .exampleReviewSignal::after,
+  .frame :global(.glass-badge-action--signal-turn)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    border: 0;
+    opacity: 1;
+    background: var(--signal-highlights);
+    animation: materialTurn var(--turn-time) var(--turn-ease) var(--turn-delay);
+  }
+  .frame :global(.dashboard-team-focus-signal--turn)::before {
+    z-index: 1;
+    animation: focusTurn var(--turn-time) var(--turn-ease);
+  }
+}
+@keyframes activateSignal {
+  from { scale: var(--rest-scale, 1); }
+  to { scale: var(--activation-scale); }
+}
+@keyframes settleSignal {
+  from { scale: var(--activation-scale); }
+  to { scale: var(--rest-scale, 1); }
+}
+@keyframes pearlContrast {
+  0%, 100% { opacity: 0; }
+  7%, 72% { opacity: var(--pearl-contrast); }
+}
+@keyframes materialTurn {
+  from { transform: rotate(0turn); }
+  to { transform: rotate(var(--turn-angle)); }
 }
 @keyframes focusTurn {
   from { transform: rotate(-22deg) scaleY(.83) rotate(0turn); }
-  to { transform: rotate(-22deg) scaleY(.83) rotate(1turn); }
-}
-/* Only the two small glints travel. The tint and the sphere stay still. */
-@keyframes reflectedLight {
-  40% {
-    --study-glint: 26%;
-  }
-}
-@keyframes providerRipple {
-  from {
-    opacity: 0.96;
-    transform: scale(var(--wave-start));
-  }
-  30% {
-    opacity: 0.74;
-  }
-  to {
-    opacity: 0;
-    transform: scale(1);
-  }
+  to { transform: rotate(-22deg) scaleY(.83) rotate(var(--turn-angle)); }
 }
 
 /* Shared by the interactive demo and its guided steps. */
@@ -1898,6 +1933,19 @@
   padding-inline: 11px;
   border: none;
 }
+.root[data-demo] .rail .controls .startWorkflow {
+  color: #fff;
+  background: linear-gradient(160deg, #45649a, #334e7d);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.root[data-demo] .rail .controls .startWorkflow:hover {
+  background: #304972;
+}
+@media (max-width: 360px) {
+  .rail .change svg { display: none; }
+  .rail .controls .startWorkflow { padding-inline: 7px; gap: 4px; }
+}
 .rail .controls button:active {
   box-shadow: inset 1px 2px 5px #4a4a5040;
 }
@@ -2207,8 +2255,7 @@
 }
 .example .exampleLens { width: 28px; height: 28px; }
 .example .exampleSignal { width: 13px; height: 13px; }
-.example .exampleSignal::before { content: none; }
-.example .exampleSignal::after { animation-delay: 1.95s; }
+.frame .example .exampleSignal { --turn-delay: 1.95s; }
 .example :global(.dashboard-team-focus-control) {
   background: transparent !important;
   border: 0;
@@ -2222,15 +2269,16 @@
   height: 36px;
   background: url("./utility-inbox.svg") center / contain no-repeat;
 }
-.exampleInbox::before {
-  content: "";
+.exampleReviewSignal {
+  --glass: 216 48 71;
+  --transmitted: 248 113 121;
   position: absolute;
   top: 0;
   right: -2px;
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: url("./signal-sphere-pearl.svg") center / cover, #d83047;
+
 }
 .exampleInfo { background-image: url("./utility-guide.svg"); width: 24px; }
 .exampleMore {
@@ -2243,7 +2291,7 @@
   .guideContent .lesson:nth-child(2) .example { animation-delay: .85s; }
   .guideContent .lesson:nth-child(3) .example { animation-delay: 1.7s; }
   .guideContent .lesson:nth-child(4) .example { animation-delay: 3s; }
-  .guideContent .example .exampleSignal { animation-delay: 1.95s; }
+  .guideContent .lesson .example:has(.exampleSignal, :global(.dashboard-team-focus-signal)) { animation: none; }
 }
 @keyframes explain {
   0%,100% { transform: none; }

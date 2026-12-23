@@ -12,11 +12,12 @@ type RecordLocation = {
   link: string;
 };
 
-export function useTour(role: Role, support: Support) {
+export function useTour(role: Role, support: Support, playOnMount = true) {
   const [drafts, setDrafts] = useState<Drafts>({});
   const [steps] = useState(() => workflow(role));
   const [index, setIndex] = useState(0);
-  const [mode, setMode] = useState<"playing" | "paused" | "exploring">("playing");
+  const [mode, setMode] = useState<"playing" | "paused" | "exploring">(playOnMount ? "playing" : "exploring");
+  const [completed, setCompleted] = useState(false);
   const [local, setLocal] = useState<Scene | null>(null);
   const [subject, setSubject] = useState<Role>(role);
   const [trail, setTrail] = useState<RecordLocation[]>([]);
@@ -46,8 +47,10 @@ export function useTour(role: Role, support: Support) {
       () => {
         advanced = true;
         elapsed.current = 0;
-        if (index === steps.length - 1) setMode("exploring");
-        else setIndex(index + 1);
+        if (index === steps.length - 1) {
+          setCompleted(true);
+          setMode("exploring");
+        } else setIndex(index + 1);
       },
       Math.max(0, step.duration - elapsed.current),
     );
@@ -101,7 +104,7 @@ export function useTour(role: Role, support: Support) {
   function limited() {
     takeOver();
     setNotice(
-      "Fictional preview only. Replay shows the prepared workflow. Nothing is sent or saved.",
+      "Fictional preview only. Use the demo controls to watch the workflow. Nothing is sent or saved.",
     );
   }
 
@@ -146,6 +149,7 @@ export function useTour(role: Role, support: Support) {
     canGoBack: trail.length > 0,
     returnTo,
     mode,
+    completed,
     exploring,
     takeOver,
     notice,

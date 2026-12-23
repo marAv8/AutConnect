@@ -50,7 +50,7 @@ export default function DashboardInboxControl({
     <>
       <CaseSupportInboxIcon quiet={totalPendingCount === 0} />
       {totalPendingCount > 0 ? (
-        <span className="dashboard-case-support-badge" aria-hidden="true">
+        <span key={totalPendingCount} className="dashboard-case-support-badge" aria-hidden="true">
           {totalPendingCount}
         </span>
       ) : null}

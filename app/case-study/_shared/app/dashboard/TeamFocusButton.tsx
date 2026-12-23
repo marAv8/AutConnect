@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 
-const TEAM_FOCUS_PULSE_DELAYS = [320, 1820, 3320] as const;
+const RETURN_AFTER_MS = 15_000;
 
 export function TeamFocusButton({
   isAvailable,
@@ -23,39 +23,39 @@ export function TeamFocusButton({
   seenStorageKey: string | null;
   onOpen: () => void;
 }) {
-  const [isPulsing, setIsPulsing] = useState(false);
-  const [pulseCycle, setPulseCycle] = useState(0);
-  const playedSignalEventKey = useRef<string | null>(null);
+  const [turnEnabled, setTurnEnabled] = useState(false);
   useEffect(() => {
-    if (!isAvailable || !seenStorageKey) return;
-    if (!ready || !isUnread) return;
+    if (!isAvailable || !seenStorageKey || !ready || !isUnread) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let hiddenAt = document.hidden ? Date.now() : null;
+    let emitted = false;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (playedSignalEventKey.current === seenStorageKey) return;
+    function emit() {
+      if (document.hidden || motion.matches) return;
+      emitted = true;
+      setTurnEnabled(true);
+    }
 
-    const frames: number[] = [];
-    const pulseTimeouts: number[] = [];
-    const startTimeouts = TEAM_FOCUS_PULSE_DELAYS.map((delay) =>
-      window.setTimeout(() => {
-        playedSignalEventKey.current = seenStorageKey;
-        setIsPulsing(false);
-        const frame = window.requestAnimationFrame(() => {
-          setPulseCycle((current) => current + 1);
-          setIsPulsing(true);
-          pulseTimeouts.push(window.setTimeout(() => setIsPulsing(false), 1040));
-        });
-        frames.push(frame);
-      }, delay),
-    );
+    function visibilityChanged() {
+      if (document.hidden) {
+        hiddenAt = Date.now();
+        window.clearTimeout(start);
+        setTurnEnabled(false);
+      } else if (hiddenAt !== null) {
+        if (!emitted || Date.now() - hiddenAt >= RETURN_AFTER_MS) emit();
+        hiddenAt = null;
+      }
+    }
 
+    // Let the utility arrive first. Remaining on the carousel never queues repeats.
+    const start = document.hidden ? undefined : window.setTimeout(emit, 320);
+    document.addEventListener("visibilitychange", visibilityChanged);
     return () => {
-      startTimeouts.forEach((timeout) => window.clearTimeout(timeout));
-      frames.forEach((frame) => window.cancelAnimationFrame(frame));
-      pulseTimeouts.forEach((timeout) => window.clearTimeout(timeout));
+      document.removeEventListener("visibilitychange", visibilityChanged);
+      window.clearTimeout(start);
     };
   }, [isAvailable, ready, isUnread, seenStorageKey]);
 
-  const pulse = isPulsing && isUnread;
   const label =
     canEdit && !hasFocus
       ? "Create Team Focus"
@@ -78,7 +78,7 @@ export function TeamFocusButton({
       title={label}
       aria-disabled={!isInteractive}
       onClick={() => {
-        setIsPulsing(false);
+        setTurnEnabled(false);
         onOpen();
       }}
     >
@@ -87,15 +87,8 @@ export function TeamFocusButton({
           aria-hidden="true"
           className={`dashboard-team-focus-signal${
             isUnread ? " dashboard-team-focus-signal--unread" : ""
-          }${pulse ? " dashboard-team-focus-signal--pulse" : ""}`}
-        >
-          {pulse ? (
-            <span
-              key={`${seenStorageKey ?? "inactive"}:${pulseCycle}`}
-              className="dashboard-team-focus-pulse-ring"
-            />
-          ) : null}
-        </span>
+          }${turnEnabled && isUnread ? " dashboard-team-focus-signal--turn" : ""}`}
+        />
       </span>
     </button>
   );

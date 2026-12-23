@@ -88,20 +88,18 @@ function Controls({
   change: () => void;
 }) {
   const { role, mode, exploring } = tour;
-  const educator = role === "Educator";
   return (
     <aside className={s.rail} data-exploring={exploring || undefined}>
       <button
         className={s.change}
         onClick={change}
-        title={educator ? "Return to the perspective chooser" : undefined}
       >
         <ArrowLeft size={16} />
-        {educator ? "Back" : "Change perspective"}
+        Change perspective
       </button>
       <div className={s.identity}>
         <small>{team[role].title}</small>
-        {!educator && role !== "Caregiver" && (
+        {role !== "Educator" && role !== "Caregiver" && (
           <h1>
             {role === "Supervisor" &&
             (tour.scene.screen === "clinical" || tour.scene.saved || tour.cue("Clinical Note"))
@@ -127,9 +125,9 @@ function Controls({
               </>
             )}
           </button>
-          <button onClick={replay} aria-label="Replay">
+          <button onClick={replay} aria-label="Restart workflow">
             <RotateCcw />
-            Replay
+            Restart
           </button>
           <button onClick={tour.skip} aria-label="Skip to explore">
             <SkipForward />
@@ -149,9 +147,9 @@ function Controls({
       </div>
       {exploring && (
         <div className={`${s.controls} ${s.replay}`}>
-          <button onClick={replay} aria-label="Replay">
-            <RotateCcw />
-            Replay
+          <button onClick={replay} className={tour.completed ? undefined : s.startWorkflow}>
+            {tour.completed ? <RotateCcw /> : <Play fill="currentColor" />}
+            {tour.completed ? "Replay" : "Start Workflow Demo"}
           </button>
         </div>
       )}
@@ -324,7 +322,7 @@ function AppFrame({ tour }: { tour: Tour }) {
       utilityOpen && {
         text:
           origin.side === "right"
-            ? "Open the inbox item to review it."
+            ? "Open the folder and choose an item to review."
             : "Choose Insights or How AutConnect Works.",
         ...origin,
       });
@@ -565,17 +563,19 @@ function AppFrame({ tour }: { tour: Tour }) {
 }
 
 function Demo({
+  playOnMount,
   role,
   replay,
   change,
   support,
 }: {
   support: Support;
+  playOnMount: boolean;
   role: Role;
   replay: () => void;
   change: () => void;
 }) {
-  const tour = useTour(role, support);
+  const tour = useTour(role, support, playOnMount);
   return (
     <div className={s.demo}>
       <Controls tour={tour} replay={replay} change={change} />
@@ -608,6 +608,7 @@ export default function DemoExperience() {
         <Demo
           support={support}
           key={run}
+          playOnMount={run > 0}
           role={role}
           replay={() => setRun((n) => n + 1)}
           change={() => {
@@ -619,8 +620,8 @@ export default function DemoExperience() {
         <section className={s.chooser} aria-label="Workflows">
           <header className={s.chooserIntro}>
             <h1>Explore AutConnect</h1>
-            <p>Select a role to watch its workflow.</p>
-            <p>Pause or explore independently at any time.</p>
+            <p>Choose a perspective to explore.</p>
+            <p>Select Start Workflow Demo when you’re ready to watch.</p>
           </header>
           <div className={s.grid}>
             {roles.map((id, i) => {
@@ -628,7 +629,7 @@ export default function DemoExperience() {
               return (
                 <button
                   key={id}
-                  aria-label={`${team[id].title} ${team[id].workflow} — Watch workflow`}
+                  aria-label={`${team[id].title} ${team[id].workflow} — Explore perspective`}
                   onClick={() => {
                     if (id === "Supervisor") support.seed();
                     setRole(id);

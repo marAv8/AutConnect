@@ -19,7 +19,7 @@ function Signal({ dim = false }: { dim?: boolean }) {
       className={
         s.exampleSignal +
         " glass-badge-action glass-badge-action--signal " +
-        (dim ? "glass-badge-action--signal-dimmed" : "glass-badge-action--signal-pulse")
+        (dim ? "glass-badge-action--signal-dimmed" : "glass-badge-action--signal-turn")
       }
     />
   );
@@ -175,18 +175,18 @@ export function VisualGuide({ role, onClose }: { role: Role; onClose: () => void
             {index === 1 && (
               <>
                 <Lesson icon={<Client />} title="Open the center badge">
-                  Previous Session opens first. Current Session updates throughout the day. Expand
-                  View Sources to see who contributed.
+                  Current Session updates all day. View Sources lists contributors.
+                  Neutral is the calm baseline when nothing needs attention. Reading the summary also resets
+                  your badge to neutral. Concerns remain.
                 </Lesson>
                 <Lesson icon={<Client tint="blue" />} title="Blue">
-                  A meaningful positive change was recorded.
+                  Meaningful progress was recorded.
                 </Lesson>
                 <Lesson icon={<Client tint="amber" />} title="Amber">
-                  Something needs the team’s attention.
+                  A concern needs attention.
                 </Lesson>
                 <Lesson icon={<Client tint="red" />} title="Red">
-                  A sustained concern needs coordinated review. Opening the summary clears the tint
-                  for you.
+                  Ongoing concern for team review. Opening the summary clears the tint.
                 </Lesson>
               </>
             )}
@@ -207,21 +207,22 @@ export function VisualGuide({ role, onClose }: { role: Role; onClose: () => void
                   }
                   title="Team Focus"
                 >
-                  Three ripples announce the supervisor’s latest direction. The marble dims when you
-                  read it.
+                  A five-second rotation signals a newly published Team Focus update. The signal
+                  dims when you read it.
                 </Lesson>
-                <Lesson icon={<Signal dim />} title="Read note">
-                  Other providers’ signals fade after reading. Tap a faded marble to reopen the
-                  note.
+                <Lesson icon={<Signal dim />} title="Provider signals">
+                  A published note is signaled by a three-second rotation. The signal dims once
+                  the note has been read. Tap a faded signal to reopen the note.
                 </Lesson>
-                <Lesson icon={<span className={s.exampleInbox} />} title="Inbox">
-                  The red marble means something is waiting. Open the inbox to see the counts.
+                <Lesson icon={<span className={s.exampleInbox}><span className={s.exampleReviewSignal} /></span>} title="Review">
+                  The red signal means a review is waiting. Open the folder to find invitations, responses and
+                  other items awaiting review.
                 </Lesson>
                 {!family && (
                   <Lesson icon={<Lens />} title="Case Support">
                     {supervisor
                       ? "Review a request, mark it received, open a case or reply and close it."
-                      : "Use the plus to request help. Look for the supervisor’s reply in your inbox."}
+                      : "Use the plus to request help. Look for the supervisor’s reply in the review folder."}
                   </Lesson>
                 )}
               </>

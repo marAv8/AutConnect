@@ -61,7 +61,6 @@ type EmbeddedOrbit = {
   onCaseSupport: () => void;
   onConfirm: () => void;
   highlight?: string;
-  publicationPulses?: number;
 };
 
 type ClientOrbitProps = {
@@ -124,7 +123,6 @@ function ProviderActionControl({
   isDimmed,
   hasTodayEntry,
   signalEventKey,
-  pulseCount = 1,
   arrivalProviderIndex,
   style,
   onActivate,
@@ -135,38 +133,10 @@ function ProviderActionControl({
   isDimmed: boolean;
   hasTodayEntry: boolean;
   signalEventKey: string | null;
-  pulseCount?: number;
   arrivalProviderIndex: number;
   style: CSSProperties;
   onActivate: (anchor: HTMLButtonElement) => void;
 }) {
-  const [isPulsing, setIsPulsing] = useState(false);
-  const playedSignalEventKey = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!isSignal || !signalEventKey) return;
-    if (playedSignalEventKey.current === signalEventKey) return;
-
-    let frame = 0;
-    let pulseTimeout = 0;
-    const startTimeout = window.setTimeout(() => {
-      frame = window.requestAnimationFrame(() => {
-        playedSignalEventKey.current = signalEventKey;
-        setIsPulsing(true);
-        pulseTimeout = window.setTimeout(
-          () => setIsPulsing(false),
-          pulseCount * 1000 + 40
-        );
-      });
-    }, 320);
-
-    return () => {
-      window.clearTimeout(startTimeout);
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(pulseTimeout);
-    };
-  }, [isSignal, signalEventKey, pulseCount]);
-
   return (
     <button
       className="provider-action-hit-target"
@@ -181,17 +151,14 @@ function ProviderActionControl({
       }}
       aria-label={ariaLabel}
       title={ariaLabel}
-      style={
-        pulseCount === 1
-          ? style
-          : ({ ...style, "--provider-signal-pulses": pulseCount } as CSSProperties)
-      }
+      style={style}
     >
       <span
+        key={signalEventKey}
         className={`glass-badge-action dashboard-arrival-provider-action${
           isSignal ? " glass-badge-action--signal" : ""
         }${isDimmed ? " glass-badge-action--signal-dimmed" : ""}${
-          isPulsing && signalEventKey ? " glass-badge-action--signal-pulse" : ""
+          isSignal && !isDimmed && signalEventKey ? " glass-badge-action--signal-turn" : ""
         }`}
         data-arrival-provider-index={arrivalProviderIndex}
         aria-hidden="true"
@@ -332,7 +299,7 @@ export default function ClientOrbit({
       isSignalDimmed: signalState.isSignalDimmed,
       showAction: signalState.showAction,
       // Local mutations can regenerate completedAt on unrelated renders.
-      // Pulse once per successful publication, never on a subsequent read.
+      // Key the optical layer by publication so unrelated renders cannot restart it.
       signalEventKey: localPublication
         ? `published:${client.id}:${providerId}:${localPublication.version}`
         : signalState.showSignal && signalState.hasUnreadNote
@@ -1150,7 +1117,6 @@ export default function ClientOrbit({
             isOwnControl={isMe}
             isSignal={showSignal}
             isDimmed={isSignalDimmed || readOwnExample}
-            pulseCount={isMe ? embedded?.publicationPulses : undefined}
             hasTodayEntry={isMe && hasOwnAnyEntry}
             signalEventKey={signalEventKey}
             arrivalProviderIndex={index}

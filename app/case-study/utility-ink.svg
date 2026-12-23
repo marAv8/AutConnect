@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <defs>
     <path id="stem" d="M20 17 V43"/>
-    <path id="review" d="M9 43 V7 H18 C34 7 34 25 18 25 H9 M18 25 L32 43"/>
     <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="9" y1="5" x2="23" y2="43">
       <stop stop-color="#e0e5ed" stop-opacity=".45"/>
       <stop offset=".21" stop-color="#808590" stop-opacity=".18"/>
@@ -9,6 +8,21 @@
       <stop offset=".65" stop-color="#727984" stop-opacity=".08"/>
       <stop offset=".97" stop-color="#bfc5ce" stop-opacity=".28"/>
     </linearGradient>
+    <linearGradient id="glass" x2=".35" y2="1">
+      <stop stop-color="#fff" stop-opacity=".76"/>
+      <stop offset=".46" stop-color="#edf5ff" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#a2b6cb" stop-opacity=".36"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".4" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".55" stop-color="#becbd9"/>
+      <stop offset="1" stop-color="#8191a3"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-50%" width="160%" height="200%">
+      <feGaussianBlur stdDeviation="1.1"/>
+      <!-- liquid-glass-js soft edge profile, sampled offline at nine alpha levels. -->
+      <feComponentTransfer><feFuncA type="table" tableValues="0 0.065 0.145 0.292 0.500 0.708 0.855 0.935 0.972"/></feComponentTransfer>
+    </filter>
     <radialGradient id="glint" gradientUnits="userSpaceOnUse" cx="18.9" cy="5.8" r="2.4" fx="18.9" fy="5.8">
       <stop stop-color="#f7faff" stop-opacity=".78"/>
       <stop offset=".5" stop-color="#949ca8" stop-opacity=".3"/>
@@ -22,8 +36,15 @@
     <use href="#stem" stroke="#101114" stroke-width="3.2"/>
     <use href="#stem" stroke="url(#sheen)" stroke-width=".85" transform="translate(-.65 -.45)"/>
   </svg>
-  <svg x="40.5" y="4.5" width="27" height="27" viewBox="0 0 40 48">
-    <use href="#review" stroke="#101114" stroke-width="2.8"/>
-    <use href="#review" stroke="url(#sheen)" stroke-width=".75" transform="translate(-.55 -.45)"/>
-  </svg>
+  <!-- A plain sheet beneath one closed glass face. -->
+  <g transform="translate(36 0)">
+    <rect x="5" y="12" width="26.5" height="15.8" rx="2.6" fill="#35465c" opacity=".22" filter="url(#soft)"/>
+    <rect x="9" y="12.8" width="18" height="11.7" rx=".8" fill="#fff" stroke="#a2acbb" stroke-width=".45"/>
+    <path d="M4 25V10Q4 8 6 8H11Q11.9 8 12.5 8.7L14 10.4H30Q32 10.4 32 12.4V25Q32 27 30 27H6Q4 27 4 25Z"
+      fill="url(#glass)" stroke="url(#rim)" stroke-width=".85"/>
+    <path d="M4.6 24V10Q4.6 8.6 6 8.6H11Q11.7 8.6 12.1 9L13.7 11H30"
+      stroke="#fff" stroke-width=".75"/>
+    <path d="M5 11H13.4" stroke="#929fb0" stroke-width=".6" opacity=".7"/>
+    <path d="M6 26.2H30" stroke="#fff" stroke-width=".6" opacity=".78"/>
+  </g>
 </svg>

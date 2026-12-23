@@ -27,7 +27,7 @@ const tips = {
   morning: "Share sleep, breakfast and morning routines to help the team plan.",
   clinical: "Choose Team to share the clinical note or Private to keep it to yourself.",
   extra: "Choose a category and describe what you observed before adding a strategy.",
-  confirm: "Complete publishes the note and activates your signal.",
+  confirm: "Complete publishes the note. Its signal rotates for three seconds.",
   update: "Choose the part of your note you want to update.",
   addTarget: "Choose a target, write its goal and select how to measure it.",
   guide: "Use the arrows to explore the symbols. Replay shows the motion again.",
@@ -110,7 +110,7 @@ export function controlHint(el: Element, role: Role) {
   if (el.matches(".client-orbit-center-hit-target"))
     return "Client Summary";
   if (el.matches(".dashboard-client-list-control")) return "Return to the client list.";
-  if (el.matches(".dashboard-team-focus-control")) return "Team Focus shows the next step.";
+  if (el.matches(".dashboard-team-focus-control")) return "A five-second turn signals a Team Focus update.";
   if (el.matches(".dashboard-case-support-control"))
     return "View requests and invitations.";
   if (el.matches(".more-icon-control")) return "Open the guide or Insights.";
