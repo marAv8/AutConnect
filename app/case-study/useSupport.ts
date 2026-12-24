@@ -8,6 +8,8 @@ export type RequestDetails = {
   concern: string;
   requestedSupport: string;
   involved: string;
+  recipient: "Supervisor";
+  description: string;
 };
 export type SupportRequest = RequestDetails & {
   sender: Clinician;
@@ -21,6 +23,8 @@ const example: SupportRequest = {
   status: "REQUESTED",
   title: "Cleanup across activities",
   occurredAt: "2026-05-14T10:15",
+  recipient: "Supervisor",
+  description: "",
   involved: "Lev P and the classroom team",
   concern:
     "At cleanup, I pointed to the picture strip while classroom staff gave a spoken cue. The client paused with the last block in hand.",

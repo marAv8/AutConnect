@@ -11,23 +11,43 @@ import { formatBadgeRole } from "@/app/libs/roles";
 import { badgeCode, team } from "./case";
 import { ChevronControl } from "@/components/ui/ChevronControl";
 import { MaterialSelect } from "@/components/ui/MaterialSelect";
-import { useRef, useState, type FormEvent } from "react";
+import study from "./study.module.css";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "@/app/portal/case-support/request/[clientId]/CaseSupportRequestCarousel.module.css";
 
 type RequestErrors = Partial<
-  Record<"title" | "occurredAt" | "recipientSupervisorId" | "concern" | "requestedSupport", string>
+  Record<"title" | "occurredAt" | "concern" | "requestedSupport", string>
 >;
+
+function focusReceipt(heading: HTMLHeadingElement | null) {
+  heading?.focus({ preventScroll: true });
+}
 
 // Adapt the request cards to a fictional assignment. Never bind a server action.
 export function RequestStudy({ tour }: { tour: Tour }) {
-  const supervisors = [{ id: "Supervisor", name: team.Supervisor.name }];
+  const recipient = "Supervisor" as const;
   const formRef = useRef<HTMLFormElement>(null);
   const [activeCard, setActiveCard] = useState(0);
   const [errors, setErrors] = useState<RequestErrors>({});
 
   const [again, setAgain] = useState<SupportRequest>();
   const request = tour.support.mine;
-  if (request && request !== again) {
+  const reviewing = Boolean(request && request !== again);
+  const detailsRef = useRef<HTMLElement>(null);
+  const lastFieldRef = useRef<HTMLLabelElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
+  useEffect(() => {
+    const root = detailsRef.current;
+    const last = lastFieldRef.current;
+    if (activeCard !== 0 || reviewing || !root || !last) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setMoreBelow(entry.boundingClientRect.bottom > root.getBoundingClientRect().bottom + 1);
+    }, { root, threshold: [0, 1] });
+    observer.observe(last);
+    return () => observer.disconnect();
+  }, [activeCard, reviewing]);
+
+  if (request && reviewing) {
     const record = request.caseId === undefined ? undefined : tour.support.cases[request.caseId];
     const received = request.status === "ACKNOWLEDGED";
     const done = !!request.response || !!record?.resolution;
@@ -46,7 +66,7 @@ export function RequestStudy({ tour }: { tour: Tour }) {
                   ? "REQUEST ACKNOWLEDGED"
                   : "AWAITING REVIEW"}
           </div>
-          <h2 className="case-support-section-title">
+          <h2 className="case-support-section-title" tabIndex={-1} ref={focusReceipt}>
             {record
               ? record.title
               : request.response
@@ -69,7 +89,7 @@ export function RequestStudy({ tour }: { tour: Tour }) {
             <CaseReadSection label="Resolution summary" value={record.resolution} />
           )}
           <p className="case-support-request-meta">
-            Sent to {team.Supervisor.name} · {new Date(now).toLocaleString()}
+            Submitted {new Date(now).toLocaleString()}
           </p>
           <small>Fictional preview · Nothing was sent.</small>
           {done && (
@@ -96,174 +116,134 @@ export function RequestStudy({ tour }: { tour: Tour }) {
       : "";
   }
 
-  function validateDetails() {
-    const nextErrors: RequestErrors = {};
-    const title = fieldValue("title").trim();
-    const occurredAt = fieldValue("occurredAt");
-    const recipientSupervisorId = fieldValue("recipientSupervisorId");
-
-    if (title.length < 3 || title.length > 120) {
-      nextErrors.title = "Enter a case title between 3 and 120 characters.";
-    }
-    if (!occurredAt || Number.isNaN(new Date(occurredAt).getTime())) {
-      nextErrors.occurredAt = "Enter the date and time the situation occurred.";
-    }
-    if (!recipientSupervisorId) {
-      nextErrors.recipientSupervisorId = "Choose the supervisor who should receive this request.";
-    }
-
-    setErrors((current) => ({
-      ...current,
-      title: nextErrors.title,
-      occurredAt: nextErrors.occurredAt,
-      recipientSupervisorId: nextErrors.recipientSupervisorId,
-    }));
-    return Object.keys(nextErrors).length === 0;
-  }
-
-  function validateSupport() {
-    const nextErrors: RequestErrors = {};
-    const concern = fieldValue("concern").trim();
-    const requestedSupport = fieldValue("requestedSupport").trim();
-
-    if (concern.length < 10 || concern.length > 2000) {
-      nextErrors.concern = "Describe what needs support in 10 to 2,000 characters.";
-    }
-    if (requestedSupport.length < 5 || requestedSupport.length > 1500) {
-      nextErrors.requestedSupport = "Describe the desired outcome in 5 to 1,500 characters.";
-    }
-
-    setErrors((current) => ({
-      ...current,
-      concern: nextErrors.concern,
-      requestedSupport: nextErrors.requestedSupport,
-    }));
-    return Object.keys(nextErrors).length === 0;
-  }
-
-  function showSupportCard() {
-    if (validateDetails()) {
-      setActiveCard(1);
-    }
+  function showCard(index: number) {
+    setActiveCard(index);
+    requestAnimationFrame(() => {
+      const section = formRef.current?.querySelector<HTMLElement>("section:not([hidden])");
+      section?.scrollTo(0, 0);
+      section?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+    });
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const detailsValid = validateDetails();
-    if (!detailsValid) {
-      event.preventDefault();
-      setActiveCard(0);
-      return;
-    }
-    if (!validateSupport()) {
-      event.preventDefault();
-      setActiveCard(1);
-      return;
-    }
-    if (hasGoal(tour.role))
-      tour.support.send(tour.role, {
-        title: fieldValue("title").trim(),
-        occurredAt: fieldValue("occurredAt"),
-        involved: fieldValue("involved").trim(),
-        concern: fieldValue("concern").trim(),
-        requestedSupport: fieldValue("requestedSupport").trim(),
+    if (activeCard === 0) return showCard(1);
+
+    const issues: RequestErrors = {};
+    const title = fieldValue("title").trim();
+    const occurredAt = fieldValue("occurredAt");
+    const concern = fieldValue("concern").trim();
+    const requestedSupport = fieldValue("requestedSupport").trim();
+    if (title.length < 3 || title.length > 120)
+      issues.title = "Enter a case title between 3 and 120 characters.";
+    if (!Number.isFinite(new Date(occurredAt).getTime()))
+      issues.occurredAt = "Enter the date and time the situation occurred.";
+    if (concern.length < 10 || concern.length > 2000)
+      issues.concern = "Describe the support needed in 10 to 2,000 characters.";
+    if (requestedSupport.length < 5 || requestedSupport.length > 1500)
+      issues.requestedSupport = "Describe the desired outcome in 5 to 1,500 characters.";
+    setErrors(issues);
+
+    const first = Object.keys(issues)[0];
+    if (first) {
+      setActiveCard(issues.title || issues.occurredAt ? 0 : 1);
+      requestAnimationFrame(() => {
+        const control = formRef.current?.elements.namedItem(first);
+        if (control instanceof HTMLElement) control.focus();
       });
+      return;
+    }
+    if (!hasGoal(tour.role)) return;
+    tour.support.send(tour.role, {
+      title,
+      occurredAt,
+      involved: fieldValue("involved").trim(),
+      recipient,
+      description: fieldValue("description").trim(),
+      concern,
+      requestedSupport,
+    });
   }
 
   return (
     <form ref={formRef} className={styles.form} noValidate onSubmit={handleSubmit}>
-      <h1>Case Support</h1>
-
       <nav className={styles.navigation} aria-label="Case Support request">
         <ChevronControl
           direction="left"
-          treatment="carousel"
-          onClick={() => setActiveCard(0)}
+          treatment="raised"
+          onClick={() => showCard(0)}
           disabled={activeCard === 0}
-          aria-label="Previous request card"
+          aria-label="Previous step: Request details"
         />
-        <span aria-live="polite">{activeCard + 1} of 2</span>
+        <h1 className={study.requestPager}>Request Case Support</h1>
         <ChevronControl
           direction="right"
-          treatment="carousel"
-          onClick={showSupportCard}
+          treatment="raised"
+          onClick={() => showCard(1)}
           disabled={activeCard === 1}
-          aria-label="Next request card"
+          aria-label="Next step: Support needed"
         />
       </nav>
 
       <div className={styles.cards}>
         <section
-          className={`paper-surface case-support-card ${styles.card}`}
+          className={`paper-surface case-support-card ${styles.card} ${study.requestDetails}`}
+          ref={detailsRef}
           hidden={activeCard !== 0}
           aria-hidden={activeCard !== 0}
         >
-          <h2 className="case-support-section-title">Request details</h2>
+          <div className={study.requestIdentity}>
+            <h2 tabIndex={-1} className="case-support-section-title">Request details</h2>
+            <span>Supervisor recipient · <strong>{team[recipient].name}</strong></span>
+          </div>
 
           <label className="case-support-field">
             <span>Case title</span>
-            <input
-              name="title"
-              type="text"
-              minLength={3}
-              maxLength={120}
-              required
-              aria-invalid={errors.title ? "true" : undefined}
-              aria-describedby={errors.title ? "case-title-error" : undefined}
-            />
-            {errors.title ? (
-              <small id="case-title-error" className={styles.error}>
-                {errors.title}
-              </small>
-            ) : null}
+            <span className={study.requestFieldControl}>
+              <input
+                name="title"
+                type="text"
+                minLength={3}
+                maxLength={120}
+                required
+                aria-invalid={errors.title ? "true" : undefined}
+                aria-describedby={errors.title ? "case-title-error" : undefined}
+              />
+              {errors.title ? (
+                <small id="case-title-error" className={styles.error}>
+                  {errors.title}
+                </small>
+              ) : null}
+            </span>
           </label>
 
           <label className="case-support-field">
             <span>Date and time of event</span>
-            <input
-              name="occurredAt"
-              type="datetime-local"
-              required
-              aria-invalid={errors.occurredAt ? "true" : undefined}
-              aria-describedby={errors.occurredAt ? "occurred-at-error" : undefined}
-            />
-            {errors.occurredAt ? (
-              <small id="occurred-at-error" className={styles.error}>
-                {errors.occurredAt}
-              </small>
-            ) : null}
+            <span className={study.requestFieldControl}>
+              <input
+                name="occurredAt"
+                type="datetime-local"
+                required
+                aria-invalid={errors.occurredAt ? "true" : undefined}
+                aria-describedby={errors.occurredAt ? "occurred-at-error" : undefined}
+              />
+              {errors.occurredAt ? (
+                <small id="occurred-at-error" className={styles.error}>
+                  {errors.occurredAt}
+                </small>
+              ) : null}
+            </span>
           </label>
 
           <label className="case-support-field">
             <span>People involved (optional)</span>
             <input name="involved" maxLength={200} placeholder="Use fictional roles or initials" />
           </label>
-          {supervisors.length === 1 ? (
-            <div className="case-support-field">
-              <span>Supervisor recipient</span>
-              <p className="case-support-request-copy">{supervisors[0].name}</p>
-              <input type="hidden" name="recipientSupervisorId" value={supervisors[0].id} />
-            </div>
-          ) : (
-            <div className="case-support-field">
-              <label htmlFor="recipientSupervisorId" className={styles.fieldLabel}>
-                Supervisor recipient
-              </label>
-              <MaterialSelect
-                id="recipientSupervisorId"
-                name="recipientSupervisorId"
-                placeholder="Choose a supervisor"
-                required
-                options={supervisors.map((supervisor) => ({
-                  value: supervisor.id,
-                  label: supervisor.name,
-                }))}
-              />
-              {errors.recipientSupervisorId ? (
-                <small className={styles.error}>{errors.recipientSupervisorId}</small>
-              ) : null}
-            </div>
-          )}
+          <label ref={lastFieldRef} className="case-support-field">
+            <span>What happened? (optional)</span>
+            <textarea name="description" className="case-support-textarea" rows={3}
+              maxLength={2000} placeholder="Briefly describe the event." />
+          </label>
         </section>
 
         <section
@@ -271,13 +251,13 @@ export function RequestStudy({ tour }: { tour: Tour }) {
           hidden={activeCard !== 1}
           aria-hidden={activeCard !== 1}
         >
-          <h2 className="case-support-section-title">Support needed</h2>
+          <h2 tabIndex={-1} className="case-support-section-title">Support needed</h2>
 
           <label className="case-support-field">
             <span>What needs support?</span>
             <textarea
               name="concern"
-              placeholder="Describe what happened and where support is needed."
+              placeholder="Describe the support you are requesting."
               className="case-support-textarea"
               rows={5}
               minLength={10}
@@ -312,12 +292,18 @@ export function RequestStudy({ tour }: { tour: Tour }) {
             ) : null}
           </label>
 
-          <div className="case-support-primary-action">
-            <button type="submit" className="material-control action-positive">
-              Send Request
-            </button>
-          </div>
         </section>
+      </div>
+      <div className="case-support-primary-action">
+        {activeCard === 0 && moreBelow && (
+          <button type="button" className={study.moreFields}
+            onClick={() => detailsRef.current?.scrollBy({ top: detailsRef.current.clientHeight * .8 })}>
+            More fields ↓
+          </button>
+        )}
+        <button type="submit" className="material-control action-positive">
+          {activeCard === 0 ? "Continue" : "Send Request"}
+        </button>
       </div>
     </form>
   );
@@ -483,46 +469,22 @@ function CaseTextArea({
 }
 
 function CaseRequestSummary({
-  involved,
-  title,
-  occurredAt,
-  concern,
-  requestedSupport,
-}: {
-  involved: string;
+  involved, title, occurredAt, recipient, description, concern, requestedSupport,
+}: Pick<SupportRequest, "involved" | "recipient" | "description" | "concern" | "requestedSupport"> & {
   title: string | null;
   occurredAt: Date | null;
-  concern: string;
-  requestedSupport: string;
 }) {
   return (
-    <div className="case-support-request-summary">
-      {title ? (
-        <div>
-          <strong>Case title</strong>
-          <p>{title}</p>
-        </div>
-      ) : null}
-      {involved && (
-        <div>
-          <strong>People involved</strong>
-          <p>{involved}</p>
-        </div>
-      )}
-      {occurredAt ? (
-        <div>
-          <strong>Event date and time</strong>
-          <p>{occurredAt.toLocaleString()}</p>
-        </div>
-      ) : null}
-      <div>
-        <strong>What needs support</strong>
-        <p>{concern}</p>
-      </div>
-      <div>
-        <strong>Desired outcome</strong>
-        <p>{requestedSupport}</p>
-      </div>
+    <div className={study.requestSummary}>
+      <dl>
+        {title && <div><dt>Case title</dt><dd>{title}</dd></div>}
+        {occurredAt && <div><dt>Event date and time</dt><dd>{occurredAt.toLocaleString()}</dd></div>}
+        {involved && <div><dt>People involved</dt><dd>{involved}</dd></div>}
+        <div><dt>Supervisor recipient</dt><dd>{team[recipient].name}</dd></div>
+      </dl>
+      {description && <CaseReadSection label="What happened" value={description} />}
+      <CaseReadSection label="What needs support" value={concern} />
+      <CaseReadSection label="Desired outcome" value={requestedSupport} />
     </div>
   );
 }

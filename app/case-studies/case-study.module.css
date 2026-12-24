@@ -98,6 +98,7 @@
 
 .content[data-preview] {
   container-type: size;
+  padding-inline: 6px;
   scrollbar-gutter: auto;
 }
 
@@ -221,16 +222,18 @@
 }
 
 .preview {
+  height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   justify-items: center;
   gap: 8px;
   padding-block: 4px;
 }
 
 .carousel {
-  width: min(100%, max(110px, calc((100cqh - 64px) * 842 / 848)));
-  aspect-ratio: 842 / 848;
+  width: min(100%, calc((100cqh - 64px) * 1.32));
+  height: 100%;
+  min-height: 0;
   container-type: size;
 }
 
@@ -241,31 +244,43 @@
   padding: 0;
   min-height: 0;
   height: 100%;
+  zoom: 1;
 }
 
-/* Keep the demo's minimum badge sizes in proportion inside the smaller page frame. */
-@container (height < 700px) {
-  .carousel > [data-demo] { zoom: .88; }
+/* Size the real dashboard controls to the space available in both axes. */
+@container (max-height: 610px) or (max-width: 600px) {
+  .carousel > [data-demo] { zoom: .92; }
 }
-@container (height < 610px) {
+@container (max-height: 490px) or (max-width: 490px) {
   .carousel > [data-demo] { zoom: .8; }
 }
-@container (height < 490px) {
-  .carousel > [data-demo] { zoom: .68; }
+@container (max-height: 395px) or (max-width: 380px) {
+  .carousel > [data-demo] { zoom: .7; }
 }
-
-@container (height < 395px) {
+@container (max-height: 325px) or (max-width: 310px) {
   .carousel > [data-demo] { zoom: .58; }
 }
-
-@container (height < 335px) {
-  .carousel > [data-demo] { zoom: .45; }
+@container (max-height: 260px) {
+  .carousel > [data-demo] { zoom: .44; }
 }
-@container (height < 265px) {
-  .carousel > [data-demo] { zoom: .34; }
+@container (max-height: 195px) {
+  .carousel > [data-demo] { zoom: .32; }
 }
-@container (height < 200px) {
+@container (max-height: 145px) {
   .carousel > [data-demo] { zoom: .25; }
+}
+
+@container (min-aspect-ratio: 1.2) {
+  .carousel > [data-demo] div:has(> :global(.app-user-header)) {
+    padding-block-start: 4px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .page:has(.preview) {
+    --page-top: 4px;
+    --page-bottom: 4px;
+  }
+  .page:has(.preview) > .nav { margin-bottom: 4px; }
 }
 
 .carousel :global(.dashboard-workspace-layout) {

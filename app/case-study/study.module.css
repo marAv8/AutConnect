@@ -1504,6 +1504,13 @@
   height: 100%;
   min-height: 0 !important;
 }
+/* Give the OT record more reading room within its existing sheet. */
+.sheet[id="case-note-OccupationalTherapist"] .body {
+  padding-block: 4px 8px;
+}
+.sheet[id="case-note-OccupationalTherapist"] :global(.note-history-carousel) {
+  row-gap: 4px;
+}
 .sheet[data-screen="note"] :global(.note-history-navigation) {
   margin: 0 !important;
   gap: clamp(6px, 2vw, 16px) !important;
@@ -1687,10 +1694,51 @@
   padding: 8px !important;
 }
 .sheet[data-screen="request"] form > nav + div {
-  overflow: visible;
+  flex: 1 1 0;
+  overflow: hidden;
 }
 .sheet[data-screen="request"] form > nav {
   margin: 0;
+}
+.sheet[data-screen="request"] form > nav button:focus-visible {
+  outline: 2px solid var(--dim);
+  outline-offset: 2px;
+}
+.sheet[data-screen="request"] form > nav button:enabled:active {
+  box-shadow: var(--recess);
+}
+.canvas .sheet[data-screen="request"] form > nav button:disabled {
+  opacity: 1;
+  color: #79797e;
+  background: var(--surface);
+  border-color: rgb(255 255 255 / 38%);
+  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 70%),
+    inset -1px -1px 1px rgb(84 84 89 / 10%), 1px 2px 3px -1px rgb(54 54 59 / 24%);
+}
+.sheet[data-screen="request"] form > :global(.case-support-primary-action) {
+  flex: none;
+  margin: 0;
+}
+.requestSummary {
+  display: grid;
+  gap: 1rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.requestSummary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .75rem 1.25rem;
+  margin: 0;
+}
+.requestSummary dt {
+  font-weight: 650;
+}
+.requestSummary dd {
+  margin: .2rem 0 0;
+}
+.requestSummary p, .requestSummary dd {
+  white-space: pre-line;
 }
 .sheet[data-screen="request"] form > nav + div > section {
   height: 100%;
@@ -1698,6 +1746,99 @@
   scrollbar-width: thin;
   scrollbar-gutter: stable both-edges;
   align-content: start;
+}
+/* Let the card cast its shadow into the existing gap around the scroll area. */
+.sheet[data-screen="request"] form > nav + div:has(> .requestDetails:not([hidden])) {
+  overflow: visible;
+}
+.sheet[data-screen="request"] .requestDetails:not([hidden]) {
+  background: var(--pearl);
+  border-color: var(--panel-edge);
+  box-shadow: var(--panel-shadow);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  align-content: start;
+  gap: .65rem 1rem;
+  padding-block: .85rem;
+}
+.requestIdentity, .requestDetails > label:last-child {
+  grid-column: 1 / -1;
+}
+.requestIdentity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .15rem .75rem;
+}
+.requestIdentity h2 {
+  margin: 0;
+}
+.requestIdentity span {
+  font-size: .875rem;
+}
+.requestDetails > label:nth-last-child(2) {
+  grid-column: 1 / -1;
+}
+@media (max-width: 620px) {
+  .sheet[data-screen="request"] .requestDetails:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: .5rem;
+  }
+  .requestIdentity {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+  .requestIdentity h2 {
+    font-size: 1.125rem;
+  }
+  .requestIdentity span {
+    text-align: right;
+  }
+  .requestIdentity strong, .moreFields {
+    white-space: nowrap;
+  }
+}
+.requestDetails > label:has(> .requestFieldControl) {
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  align-self: stretch;
+  align-items: start;
+}
+.requestFieldControl {
+  display: grid;
+  gap: .375rem;
+  min-width: 0;
+  font-weight: normal;
+}
+.requestPager {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.sheet[data-screen="request"] form > :global(.case-support-primary-action) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+}
+.moreFields {
+  font-size: .875rem;
+  text-decoration: underline;
+  min-height: 44px;
+}
+@media (max-height: 740px) {
+  .sheet[data-screen="request"] .requestDetails:not([hidden]) {
+    padding-block: .375rem;
+    row-gap: .25rem;
+  }
+  .sheet[data-screen="request"] .requestDetails input {
+    min-height: 44px;
+  }
+  .requestDetails textarea {
+    height: 4.5rem;
+  }
 }
 .sheet[data-screen="createSupport"] :global(.case-support-stack) > div:has(> nav) {
   height: 100%;
